@@ -26,7 +26,9 @@
   <link rel="icon" type="image/png" href="/images/Elvyn new logo.PNG" />
   <style>
     :root { --ww-blue: #38bdf8; --ww-blue2: #438afc; --ww-red: #f87171; --ww-card: rgba(15, 23, 42, 0.9);
-      --ww-line: rgba(148, 163, 184, 0.22); --ww-muted: #9ca3af; --ww-text: #d1d5db; }
+      --ww-line: rgba(148, 163, 184, 0.22); --ww-muted: #f9fafb; --ww-text: #f9fafb; }
+    /* No grey text on this page: everything readable is white */
+    .pc-eyebrow, .pc-body, .pc-lead, .pc-quiet, .pc-week p, .pc-count { color: #f9fafb; }
     .ww-visual { margin: 2rem auto 0; }
     .ww-cap { margin-top: 0.9rem; font-size: 0.85rem; color: var(--ww-muted); text-align: center; }
     .ww-card { background: var(--ww-card); border: 1px solid var(--ww-line); border-radius: 16px; padding: 1.4rem; }
@@ -116,7 +118,7 @@
       border: 1px solid rgba(56, 189, 248, 0.55); background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(56, 189, 248, 0.08)); }
     .ww-intake-tag { display: inline-block; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700;
       color: #000; background: var(--ww-blue); border-radius: 999px; padding: 0.3rem 0.8rem; }
-    .ww-intake p { margin: 0.55rem 0 0.7rem; font-size: 0.88rem; color: #e5e7eb; line-height: 1.45; }
+    .ww-intake p { margin: 0.55rem 0 0.7rem; font-size: 0.88rem; color: #f9fafb; line-height: 1.45; }
     .ww-intake strong { color: #f9fafb; }
     .ww-intake .ww-intake-tag { font-size: 0.6rem; letter-spacing: 0.14em; padding: 0.22rem 0.6rem; }
     .ww-intake .btn { padding: 0.4rem 0.95rem; font-size: 0.65rem; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3); }
@@ -124,7 +126,7 @@
     .ww-note p { color: var(--ww-text); font-size: 0.95rem; }
     .ww-note p + p { margin-top: 0.7rem; }
     .ww-note ol { margin: 0.7rem 0 0 1.2rem; color: #f9fafb; font-weight: 600; font-size: 0.95rem; display: grid; gap: 0.3rem; }
-    .ww-punch li { font-size: clamp(1.05rem, 2.6vw, 1.3rem); color: #e5e7eb; font-weight: 600; line-height: 1.35; }
+    .ww-punch li { font-size: clamp(1.05rem, 2.6vw, 1.3rem); color: #f9fafb; font-weight: 600; line-height: 1.35; }
     .ww-punch li.dim { color: var(--ww-muted); font-weight: 400; font-size: clamp(0.98rem, 2.4vw, 1.1rem); }
     .ww-punch li.hit { color: #f9fafb; font-weight: 700; margin-top: 0.6rem; }
     .ww-punch li.hit span { color: var(--ww-blue2); }
@@ -358,15 +360,14 @@
     <section class="pc-section">
       <div class="pc-container">
         <p class="pc-eyebrow">My guarantee</p>
-        <h2 class="pc-h2">I can't promise you a girlfriend. <span class="pc-accent">Nobody can.</span></h2>
-        <ul class="ww-punch" style="margin-top:0.5rem"><li class="dim">Anyone who does is lying. Here's what I can promise.</li></ul>
-        <div class="ww-badge">
+        <div class="ww-badge" style="margin-top:0.5rem">
           <div class="ww-seal"><div><b>90</b>DAYS</div></div>
           <div>
             <p>Do the work. Second dates by day 90, or I coach you free until you're there.</p>
             <p>Show up. Do the assignments. That's the deal.</p>
           </div>
         </div>
+        <p class="pc-body" style="margin-top:1.8rem">I can't promise you a girlfriend. Nobody can.<br />Anyone who does is lying. Here's what I can promise.</p>
       </div>
     </section>
 
@@ -407,7 +408,7 @@
 
       <div style="display:flex; gap:1.2rem; align-items:center; flex-wrap:wrap;">
         <a href="https://skool.com/elvyn-dating-lab-2700" target="_blank" rel="noopener"
-           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+           style="display:flex; align-items:center; gap:0.4rem; color:#f9fafb; text-decoration:none; font-size:0.85rem;">
           <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>
           </svg>
@@ -415,28 +416,28 @@
         </a>
 
         <a href="https://tiktok.com/@seanwavy" target="_blank"
-           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+           style="display:flex; align-items:center; gap:0.4rem; color:#f9fafb; text-decoration:none; font-size:0.85rem;">
           <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/tiktok.svg"
                style="width:18px; height:18px; filter:invert(80%);" alt="" />
           <span>@seanwavy</span>
         </a>
 
         <a href="https://www.youtube.com/@seanwavy" target="_blank"
-           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+           style="display:flex; align-items:center; gap:0.4rem; color:#f9fafb; text-decoration:none; font-size:0.85rem;">
           <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/youtube.svg"
                style="width:18px; height:18px; filter:invert(80%);" alt="" />
           <span>YouTube</span>
         </a>
 
         <a href="https://www.instagram.com/seanwavy/" target="_blank"
-           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+           style="display:flex; align-items:center; gap:0.4rem; color:#f9fafb; text-decoration:none; font-size:0.85rem;">
           <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg"
                style="width:18px; height:18px; filter:invert(80%);" alt="" />
           <span>@seanwavy</span>
         </a>
 
         <a href="mailto:seanbookerjr@elvynlabs.com"
-           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+           style="display:flex; align-items:center; gap:0.4rem; color:#f9fafb; text-decoration:none; font-size:0.85rem;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
