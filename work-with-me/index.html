@@ -473,7 +473,7 @@
       two.addEventListener("scroll", function () {
         var i = Math.round(two.scrollLeft / two.clientWidth);
         dots[0].className = i === 0 ? "on" : ""; dots[1].className = i === 1 ? "on" : "";
-        text.innerHTML = i === 0 ? "Swipe to see leader energy &rarr;" : "&larr; Same girl. Different energy.";
+        text.innerHTML = i === 0 ? "Swipe to see leader energy &rarr;" : "&larr; Swipe back";
       }, { passive: true });
     })();
 
