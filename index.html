@@ -22,11 +22,57 @@
   <link rel="stylesheet" href="/styles.css?v=3" />
   <link rel="stylesheet" href="/coaching-page.css?v=15" />
   <link rel="icon" type="image/png" href="/images/Elvyn new logo.PNG" />
+  <style>
+    :root { --ww-blue: #38bdf8; --ww-line: rgba(148, 163, 184, 0.22); --ww-card: rgba(15, 23, 42, 0.9); }
+    .btn { justify-content: center; text-align: center; }
+    .ww-intake { margin: 0 auto 1.2rem; padding: 0.8rem 1rem; border-radius: 14px; text-align: center; max-width: 640px;
+      border: 1px solid rgba(56, 189, 248, 0.55); background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(56, 189, 248, 0.08)); }
+    .ww-intake-tag { display: inline-block; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700;
+      color: #000; background: var(--ww-blue); border-radius: 999px; padding: 0.22rem 0.6rem; }
+    .ww-intake p { margin: 0.55rem 0 0.7rem; font-size: 0.88rem; color: #f9fafb; line-height: 1.45; }
+    .ww-intake .btn { padding: 0.4rem 0.95rem; font-size: 0.65rem; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3); }
+    /* ELVYN System: swipeable cards */
+    .ww-sys { list-style: none; padding: 0 0 0.4rem; margin: 2rem 0 0; display: flex; gap: 0.8rem; overflow-x: auto;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .ww-sys::-webkit-scrollbar { display: none; }
+    .ww-sys li { flex: 0 0 min(82%, 300px); scroll-snap-align: start; background: var(--ww-card); border: 1px solid var(--ww-line);
+      border-radius: 16px; padding: 1.4rem; }
+    .ww-num { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+      background: linear-gradient(135deg, #2563eb, var(--ww-blue)); color: #f9fafb; margin-bottom: 0.9rem; }
+    .ww-sys h3 { font-size: 1.1rem; color: #f9fafb; margin-bottom: 0.4rem; }
+    .ww-sys p { font-size: 0.95rem; color: #f9fafb; line-height: 1.5; }
+    .ww-hint { margin-top: 0.9rem; text-align: center; font-size: 0.85rem; color: var(--ww-blue); font-weight: 600; }
+    .ww-more { margin-top: 1.8rem; text-align: center; }
+    .ww-more .btn { font-size: 0.75rem; padding: 0.7rem 1.2rem; }
+    .ww-clip { margin: 2rem 0 2.5rem; }
+    .ww-clip video { display: block; width: 100%; border-radius: 16px; border: 1px solid var(--ww-line); background: #000; }
+    .ww-cap { margin-top: 0.9rem; font-size: 0.85rem; color: #f9fafb; text-align: center; }
+    .ww-badge { display: grid; grid-template-columns: auto 1fr; gap: 1.2rem; align-items: center; max-width: 640px; margin: 0.5rem auto 0;
+      padding: 1.4rem; border-radius: 18px; border: 1px solid rgba(56, 189, 248, 0.5); background: rgba(8, 47, 73, 0.35); }
+    .ww-seal { width: 5.2rem; height: 5.2rem; border-radius: 50%; display: grid; place-items: center; text-align: center; color: #f9fafb;
+      background: linear-gradient(135deg, #2563eb, var(--ww-blue)); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.12em; line-height: 1.25; }
+    .ww-seal b { display: block; font-size: 1.5rem; letter-spacing: 0; }
+    .ww-badge p { color: #f9fafb; font-weight: 600; }
+    .ww-badge p + p { font-weight: 400; font-size: 0.92rem; margin-top: 0.4rem; }
+    @media (max-width: 680px) { .ww-badge { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+    .ww-ticker { display: block; overflow: hidden; white-space: nowrap; text-decoration: none; color: #000;
+      background: linear-gradient(90deg, #2563eb, var(--ww-blue)); padding: 0.45rem 0; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; }
+    .ww-ticker-track { display: inline-flex; animation: ww-scroll 28s linear infinite; }
+    .ww-ticker-track span { padding-right: 3rem; color: #fff; }
+    .ww-ticker-track b { text-transform: uppercase; letter-spacing: 0.12em; }
+    .ww-ticker:hover .ww-ticker-track { animation-play-state: paused; }
+    @keyframes ww-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .ww-ticker-track { animation-duration: 80s; } }
+    .pc-hero .pc-hero-banner { margin-top: 0; }
+  </style>
 </head>
 
 <body>
 
   <main id="main" class="pc-main">
+    <div class="ww-ticker" role="note" aria-label="December 1:1 intake. Just 4 spots left.">
+      <div class="ww-ticker-track" aria-hidden="true"><span><b>December 1:1 intake</b> &middot; Just 4 spots left for men who want a custom plan to go from talking-stages and first dates that fail to second dates in 45 days</span><span><b>December 1:1 intake</b> &middot; Just 4 spots left for men who want a custom plan to go from talking-stages and first dates that fail to second dates in 45 days</span></div>
+    </div>
 
 
     <!-- ===== 2. Video ===== -->
@@ -54,39 +100,21 @@
       </div>
     </section>
 
-    <!-- ===== The program (three months, one on one) ===== -->
+    <!-- ===== The ELVYN System (swipeable) ===== -->
     <section class="pc-section">
       <div class="pc-container">
-        <p class="pc-eyebrow">The program</p>
-        <h2 class="pc-h2">Three months. One on one.</h2>
-        <p class="pc-body">
-          One 1-hour call a week, built around where you get stuck. Between calls, text me
-          after every date or approach and I'll break down what to do next. We check in at the end of every month on where you are.
-        </p>
-
-        <ol class="pc-weeks">
-          <li class="pc-week">
-            <span class="pc-week-n">01</span>
-            <div>
-              <h3 class="pc-h3">Month 1: Find the leak</h3>
-              <p>We go through your recent dates and texts to find the exact point where it breaks. We fix your texting and your apps, and get more dates on the calendar.</p>
-            </div>
-          </li>
-          <li class="pc-week">
-            <span class="pc-week-n">02</span>
-            <div>
-              <h3 class="pc-h3">Month 2: Consistency</h3>
-              <p>You go on real dates every week and we break down every one. Escalation, her tests, and getting to the second and third date.</p>
-            </div>
-          </li>
-          <li class="pc-week">
-            <span class="pc-week-n">03</span>
-            <div>
-              <h3 class="pc-h3">Month 3: You choose</h3>
-              <p>No single outcome carries weight. You set your standards, decide who is worth your time, and own dating as a skill.</p>
-            </div>
-          </li>
+        <p class="pc-eyebrow">What I actually do with you</p>
+        <h2 class="pc-h2">THE ELVYN <span class="pc-accent">SYSTEM</span></h2>
+        <p class="pc-body">Three months, one on one. One call a week, and you text me between calls.</p>
+        <ol class="ww-sys">
+          <li><span class="ww-num">1</span><h3>Find the leak</h3><p>We go through your real texts, dates and profile. Most guys have one or two leaks, not twenty.</p></li>
+          <li><span class="ww-num">2</span><h3>Fix the first impression</h3><p>Instagram, Hinge and Bumble reviewed, so the right women say yes.</p></li>
+          <li><span class="ww-num">3</span><h3>Text with tension</h3><p>Send me a real thread. I show you how to build tension and get her off the phone and onto the actual date.</p></li>
+          <li><span class="ww-num">4</span><h3>Lead the date</h3><p>Where to go, how to lead it, when to make the move. After, we go over what happened.</p></li>
+          <li><span class="ww-num">5</span><h3>Make it who you are</h3><p>A weekly assignment, so this becomes who you are, not something you think about.</p></li>
         </ol>
+        <p class="ww-hint" aria-hidden="true">Swipe &rarr;</p>
+        <div class="ww-more"><a href="https://www.youtube.com/playlist?list=PLFSb4_IEfNfk" target="_blank" rel="noopener" class="btn btn-ghost">Watch "The Energy Problem" series</a></div>
       </div>
     </section>
 
@@ -94,6 +122,12 @@
     <section class="pc-section">
       <div class="pc-container">
         <h2 class="pc-h2">Men I have helped.</h2>
+        <div class="ww-clip">
+          <video controls playsinline preload="metadata" poster="/images/video/teaching-poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false">
+            <source src="/images/video/teaching.mp4" type="video/mp4" />
+          </video>
+          <p class="ww-cap">Watch me coach.</p>
+        </div>
         <div class="pc-carousel" aria-roledescription="carousel" aria-label="Messages from men I've helped">
           <ul class="pc-reviews" tabindex="0">
             <li class="pc-review"><img src="/images/reviews/r02.png?v=8" alt="Message from a man Sean helped" loading="lazy" /></li>
@@ -114,6 +148,21 @@
             <button type="button" class="pc-arrow pc-next-review" aria-label="Next message">&#8250;</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ===== Guarantee ===== -->
+    <section class="pc-section">
+      <div class="pc-container">
+        <p class="pc-eyebrow">My guarantee</p>
+        <div class="ww-badge">
+          <div class="ww-seal"><div><b>90</b>DAYS</div></div>
+          <div>
+            <p>Do the work. Second dates by day 90, or I coach you free until you're there.</p>
+            <p>Show up. Do the assignments. That's the deal.</p>
+          </div>
+        </div>
+        <p class="pc-body" style="margin-top:1.8rem">I can't promise you a girlfriend. Nobody can.<br />Anyone who does is lying. Here's what I can promise.</p>
       </div>
     </section>
 
