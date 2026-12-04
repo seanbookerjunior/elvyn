@@ -128,8 +128,18 @@
     .ww-call { margin-top: 1.2rem; color: var(--ww-muted); }
     .ww-call strong { color: #f9fafb; }
 
+    .ww-swipe-hint { display: none; }
     @media (max-width: 680px) {
-      .ww-two, .ww-offers { grid-template-columns: 1fr; }
+      .ww-offers { grid-template-columns: 1fr; }
+      .ww-two { display: flex; gap: 0.8rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+        -webkit-overflow-scrolling: touch; }
+      .ww-two::-webkit-scrollbar { display: none; }
+      .ww-two > .ww-card { flex: 0 0 100%; scroll-snap-align: start; }
+      .ww-swipe-hint { display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 0.9rem;
+        font-size: 0.85rem; color: var(--ww-blue); font-weight: 600; }
+      .ww-swipe-dots { display: flex; gap: 0.35rem; }
+      .ww-swipe-dots i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: rgba(148, 163, 184, 0.35); }
+      .ww-swipe-dots i.on { background: var(--ww-blue); }
       .ww-road { grid-template-columns: 1fr; gap: 1.4rem; }
       .ww-road::before { top: 0.6rem; bottom: 0.6rem; left: 0.6rem; right: auto; width: 2px; height: auto; }
       .ww-stop { text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.9rem; padding: 0; }
@@ -230,6 +240,7 @@
             <div class="ww-end">Second date</div>
           </div>
         </div>
+        <div class="ww-swipe-hint" aria-hidden="true"><span class="ww-swipe-dots"><i class="on"></i><i></i></span><span class="ww-swipe-text">Swipe to see leader energy &rarr;</span></div>
         <p class="ww-cap">Same girl. Same bar. Same outfit. Different energy.</p>
 
         <ul class="ww-punch"><li class="hit">Fix the energy. <span>The rest stops feeling like a test.</span></li></ul>
@@ -452,6 +463,19 @@
         if (typeof gtag === "function") gtag("event", "begin_checkout", { item_name: btn.getAttribute("data-item") });
       });
     });
+
+    // Pedestal vs leader: swipe on phones
+    (function () {
+      var two = document.querySelector(".ww-two");
+      var dots = document.querySelectorAll(".ww-swipe-dots i");
+      var text = document.querySelector(".ww-swipe-text");
+      if (!two || !dots.length) return;
+      two.addEventListener("scroll", function () {
+        var i = Math.round(two.scrollLeft / two.clientWidth);
+        dots[0].className = i === 0 ? "on" : ""; dots[1].className = i === 1 ? "on" : "";
+        text.innerHTML = i === 0 ? "Swipe to see leader energy &rarr;" : "&larr; Same girl. Different energy.";
+      }, { passive: true });
+    })();
 
     // Reviews carousel
     (function () {
