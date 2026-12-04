@@ -177,22 +177,29 @@
     .ww-promise { list-style: none; padding: 0; margin: 1.1rem 0 0; display: grid; gap: 0.6rem; }
     .ww-promise li { position: relative; padding-left: 1.3rem; color: #f9fafb; font-weight: 600; font-size: 1rem; }
     .ww-promise li::before { content: ""; position: absolute; left: 0; top: 0.55rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #38bdf8; }
+    .ww-ticker { display: block; overflow: hidden; white-space: nowrap; text-decoration: none; color: #000;
+      background: linear-gradient(90deg, #2563eb, var(--ww-blue)); padding: 0.45rem 0 0.45rem 1rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; }
+    .ww-ticker-track { display: inline-flex; animation: ww-scroll 28s linear 3s infinite; }
+    .ww-ticker-track span { padding-right: 3rem; color: #fff; }
+    .ww-ticker-track b { text-transform: uppercase; letter-spacing: 0.12em; }
+    .ww-ticker:hover .ww-ticker-track { animation-play-state: paused; }
+    @keyframes ww-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .ww-ticker-track { animation-duration: 80s; } }
+    .pc-hero .pc-hero-banner { margin-top: 0; }
   </style>
 </head>
 
 <body>
 
   <main id="main" class="pc-main">
+    <div class="ww-ticker" role="note" aria-label="December 1:1 intake. Just 4 spots left.">
+      <div class="ww-ticker-track" aria-hidden="true"><span><b>December 1:1 intake</b> &middot; Just 4 spots left for men who want a custom plan to go from talking-stages and first dates that fail to second dates in 45 days</span><span><b>December 1:1 intake</b> &middot; Just 4 spots left for men who want a custom plan to go from talking-stages and first dates that fail to second dates in 45 days</span></div>
+    </div>
 
     <!-- ===== 1. Opening ===== -->
     <section class="pc-section pc-hero">
       <div class="pc-container">
         <img src="/images/elvyn-logo.png" alt="ELVYN" class="pc-hero-banner" width="800" height="250" />
-        <div class="ww-intake">
-          <span class="ww-intake-tag">December 1:1 intake</span>
-          <p>Just <strong>4 spots left</strong> for men who want a custom plan to go from talking-stages and first dates that fail to <strong>second dates in 45 days.</strong></p>
-          <a href="#join" class="btn btn-primary">Claim your spot</a>
-        </div>
         <div class="ww-note">
           <p>A quick note. This link only goes to guys who:</p>
           <ol type="a"><li>I believe I can help</li><li>I want to work with</li></ol>
