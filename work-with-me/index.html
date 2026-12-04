@@ -86,6 +86,9 @@
     .ww-offer ul { list-style: none; padding: 0; margin: 1rem 0 1.4rem; display: grid; gap: 0.55rem; flex: 1; }
     .ww-offer li { position: relative; padding-left: 1.3rem; font-size: 0.92rem; color: var(--ww-text); }
     .ww-offer li::before { content: ""; position: absolute; left: 0; top: 0.55rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ww-blue); }
+    .ww-offer li.ww-plus { padding-left: 0; color: #f9fafb; font-weight: 600; }
+    .ww-offer li.ww-plus::before { display: none; }
+    .ww-curr { display: block; margin-top: 0.35rem; font-size: 0.82rem; color: var(--ww-muted); line-height: 1.5; }
     .ww-offer .ww-best { font-size: 0.85rem; color: var(--ww-muted); margin-bottom: 1rem; }
     .ww-offer .btn { text-align: center; }
     .ww-credit { margin-top: 1.1rem; text-align: center; color: var(--ww-muted); font-size: 0.9rem; }
@@ -329,7 +332,9 @@
               <li>Weekly live call, Wed 8pm ET. Teaching, then hot seat. Recorded.</li>
               <li>1 real text thread a week, broken down by me in 24 hours.</li>
               <li>A weekly assignment out in the real world.</li>
-              <li>The full system in the private Skool.</li>
+              <li>Level up everything: your look, your body, your confidence, with men holding you to it.</li>
+              <li>The full curriculum in the private Skool:
+                <span class="ww-curr">Approach and opening frame &middot; Conversation with tension &middot; Texting that books the date &middot; Leading the date &middot; Detachment and reading her signals</span></li>
             </ul>
             <p class="ww-best">The system plus real feedback.</p>
             <a href="https://buy.stripe.com/8x26oG30m1Bq5uH6bhbQY0h" class="btn btn-ghost ww-buy" data-item="Inner Circle">Join the Inner Circle</a>
@@ -339,6 +344,7 @@
             <h3>1:1 Coaching</h3>
             <div class="ww-price">$3,000 <small>one payment, 3 months</small></div>
             <ul>
+              <li class="ww-plus">Everything in the Inner Circle, plus:</li>
               <li>12 private calls, one a week.</li>
               <li>Text me anytime, as it happens.</li>
               <li>A plan before every date, a debrief after.</li>
