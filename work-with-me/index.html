@@ -108,10 +108,14 @@
     .ww-faq details[open] summary::after { content: "\2212"; }
     .ww-faq details p { color: var(--ww-text); padding-bottom: 1rem; }
     .ww-center { text-align: center; }
-    .ww-punch { list-style: none; padding: 0; margin: 2rem auto 0; display: grid; gap: 0.35rem; }
+    .ww-punch { list-style: none; padding: 0; margin: 2rem auto 0; display: grid; gap: 1.1rem; }
+    .ww-note { margin: 0 auto 2.2rem; padding: 1.1rem 1.3rem; border-left: 2px solid var(--ww-blue); background: rgba(15, 23, 42, 0.6); border-radius: 0 12px 12px 0; }
+    .ww-note p { color: var(--ww-text); font-size: 0.95rem; }
+    .ww-note p + p { margin-top: 0.7rem; }
+    .ww-note ol { margin: 0.7rem 0 0 1.2rem; color: #f9fafb; font-weight: 600; font-size: 0.95rem; display: grid; gap: 0.3rem; }
     .ww-punch li { font-size: clamp(1.05rem, 2.6vw, 1.3rem); color: #e5e7eb; font-weight: 600; line-height: 1.35; }
     .ww-punch li.dim { color: var(--ww-muted); font-weight: 400; }
-    .ww-punch li.hit { color: #f9fafb; font-weight: 700; margin-top: 0.8rem; }
+    .ww-punch li.hit { color: #f9fafb; font-weight: 700; margin-top: 0.6rem; }
     .ww-punch li.hit span { color: var(--ww-blue2); }
     .ww-call { margin-top: 1.2rem; color: var(--ww-muted); }
     .ww-call strong { color: #f9fafb; }
@@ -138,6 +142,11 @@
     <section class="pc-section pc-hero">
       <div class="pc-container">
         <img src="/images/elvyn-logo.png" alt="ELVYN" class="pc-hero-banner" width="800" height="250" />
+        <div class="ww-note">
+          <p>A quick note. This link only goes to guys who:</p>
+          <ol type="a"><li>I believe I can help</li><li>I want to work with</li></ol>
+          <p>So if you're reading this, you're in.</p>
+        </div>
         <p class="pc-eyebrow">Work with me</p>
         <h1 class="pc-h1">YOU'VE GOT EVERYTHING HANDLED. <span class="pc-accent">EXCEPT THIS.</span></h1>
         
