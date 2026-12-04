@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2QGV140SQK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-2QGV140SQK');
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELVYN | Work With Me</title>
+  <meta name="description" content="How Sean coaches men to fix the energy problem on dates: the Inner Circle group and 1:1 coaching." />
+  <!-- Sent only in DMs: kept out of search results and off the main site's menus -->
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/styles.css?v=3" />
+  <link rel="stylesheet" href="/coaching-page.css?v=15" />
+  <link rel="icon" type="image/png" href="/images/Elvyn new logo.PNG" />
+  <style>
+    :root { --ww-blue: #38bdf8; --ww-blue2: #438afc; --ww-red: #f87171; --ww-card: rgba(15, 23, 42, 0.9);
+      --ww-line: rgba(148, 163, 184, 0.22); --ww-muted: #9ca3af; --ww-text: #d1d5db; }
+    .ww-visual { margin: 2rem auto 0; }
+    .ww-cap { margin-top: 0.9rem; font-size: 0.85rem; color: var(--ww-muted); text-align: center; }
+    .ww-card { background: var(--ww-card); border: 1px solid var(--ww-line); border-radius: 16px; padding: 1.4rem; }
+
+    /* 1. Life scored */
+    .ww-bars { display: grid; gap: 0.85rem; }
+    .ww-bar { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.6rem; align-items: center; gap: 0.8rem; }
+    .ww-bar span { font-size: 0.9rem; color: var(--ww-text); }
+    .ww-bar b { font-size: 0.85rem; color: var(--ww-muted); text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .ww-track { height: 12px; border-radius: 999px; background: rgba(148, 163, 184, 0.12); overflow: hidden; }
+    .ww-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, var(--ww-blue)); }
+    .ww-bar.is-low span, .ww-bar.is-low b { color: var(--ww-red); font-weight: 700; }
+    .ww-bar.is-low .ww-fill { background: var(--ww-red); }
+
+    /* 2. Same date, two energies */
+    .ww-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .ww-two h3 { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 1rem; }
+    .ww-two .ww-bad h3 { color: var(--ww-red); }
+    .ww-two .ww-good h3 { color: var(--ww-blue); }
+    .ww-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+    .ww-steps li { position: relative; padding: 0.6rem 0.8rem; border-radius: 10px; background: rgba(148, 163, 184, 0.08);
+      font-size: 0.9rem; color: var(--ww-text); }
+    .ww-steps li + li::before { content: "\2193"; position: absolute; top: -0.85rem; left: 50%; transform: translateX(-50%);
+      font-size: 0.7rem; color: var(--ww-muted); }
+    .ww-end { margin-top: 0.9rem; padding: 0.7rem 0.8rem; border-radius: 10px; font-weight: 700; font-size: 0.95rem; text-align: center; }
+    .ww-bad .ww-end { color: var(--ww-red); border: 1px solid rgba(248, 113, 113, 0.45); }
+    .ww-good .ww-end { color: #f9fafb; background: linear-gradient(135deg, #2563eb, var(--ww-blue)); }
+
+    /* 3. Road */
+    .ww-road { list-style: none; padding: 0; margin: 2.2rem auto 0; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
+    .ww-road::before { content: ""; position: absolute; top: 0.6rem; left: 12.5%; right: 12.5%; height: 2px; background: var(--ww-line); }
+    .ww-stop { position: relative; text-align: center; padding: 0 0.4rem; }
+    .ww-dot { display: block; width: 1.2rem; height: 1.2rem; margin: 0 auto 0.9rem; border-radius: 50%; background: #000;
+      border: 2px solid var(--ww-blue); position: relative; z-index: 1; }
+    .ww-stop.is-key .ww-dot { width: 1.6rem; height: 1.6rem; margin-top: -0.2rem; background: var(--ww-blue); box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.18); }
+    .ww-when { display: block; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ww-blue); font-weight: 700; }
+    .ww-stop p { font-size: 0.88rem; color: var(--ww-text); margin-top: 0.4rem; }
+    .ww-stop.is-key p { color: #f9fafb; font-weight: 600; }
+
+    /* 4. Before / after */
+    .ww-ba { display: grid; gap: 1.1rem; }
+    .ww-row-label { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ww-muted); margin-bottom: 0.5rem; }
+    .ww-dates { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .ww-date { flex: 1 1 0; min-width: 3.2rem; border-radius: 10px; padding: 0.55rem 0.3rem; text-align: center; font-size: 0.72rem; line-height: 1.3; }
+    .ww-date b { display: block; font-size: 1.05rem; }
+    .ww-date.no { border: 1px dashed rgba(248, 113, 113, 0.55); color: var(--ww-red); }
+    .ww-date.yes { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.5); color: #e0f2fe; }
+
+    /* 5. Offer cards */
+    .ww-offers { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 880px; margin: 0 auto; }
+    .ww-offer { display: flex; flex-direction: column; }
+    .ww-offer.is-premium { border-color: rgba(56, 189, 248, 0.6); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2), 0 20px 60px rgba(37, 99, 235, 0.18); }
+    .ww-offer .ww-tag { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ww-blue); font-weight: 700; }
+    .ww-offer h3 { font-size: 1.3rem; margin: 0.4rem 0 0.2rem; }
+    .ww-price { font-size: 2rem; font-weight: 700; }
+    .ww-price small { font-size: 0.85rem; color: var(--ww-muted); font-weight: 400; }
+    .ww-offer ul { list-style: none; padding: 0; margin: 1rem 0 1.4rem; display: grid; gap: 0.55rem; flex: 1; }
+    .ww-offer li { position: relative; padding-left: 1.3rem; font-size: 0.92rem; color: var(--ww-text); }
+    .ww-offer li::before { content: ""; position: absolute; left: 0; top: 0.55rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ww-blue); }
+    .ww-offer .ww-best { font-size: 0.85rem; color: var(--ww-muted); margin-bottom: 1rem; }
+    .ww-offer .btn { text-align: center; }
+    .ww-credit { margin-top: 1.1rem; text-align: center; color: var(--ww-muted); font-size: 0.9rem; }
+
+    /* 6. Guarantee badge */
+    .ww-badge { display: grid; grid-template-columns: auto 1fr; gap: 1.2rem; align-items: center; max-width: 640px; margin: 2rem auto 0;
+      padding: 1.4rem; border-radius: 18px; border: 1px solid rgba(56, 189, 248, 0.5); background: rgba(8, 47, 73, 0.35); }
+    .ww-seal { width: 5.2rem; height: 5.2rem; border-radius: 50%; display: grid; place-items: center; text-align: center;
+      background: linear-gradient(135deg, #2563eb, var(--ww-blue)); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.12em; line-height: 1.25; }
+    .ww-seal b { display: block; font-size: 1.5rem; letter-spacing: 0; }
+    .ww-badge p { color: #f9fafb; font-weight: 600; }
+    .ww-badge p + p { color: var(--ww-text); font-weight: 400; font-size: 0.92rem; margin-top: 0.4rem; }
+
+    /* FAQ */
+    .ww-faq { margin-top: 1.2rem; display: grid; gap: 0.6rem; }
+    .ww-faq details { background: var(--ww-card); border: 1px solid var(--ww-line); border-radius: 12px; padding: 0 1.1rem; }
+    .ww-faq summary { cursor: pointer; padding: 1rem 0; font-weight: 600; color: #f9fafb; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+    .ww-faq summary::-webkit-details-marker { display: none; }
+    .ww-faq summary::after { content: "+"; color: var(--ww-blue); font-weight: 700; }
+    .ww-faq details[open] summary::after { content: "\2212"; }
+    .ww-faq details p { color: var(--ww-text); padding-bottom: 1rem; }
+    .ww-center { text-align: center; }
+    .ww-call { margin-top: 1.2rem; color: var(--ww-muted); }
+    .ww-call strong { color: #f9fafb; }
+
+    @media (max-width: 680px) {
+      .ww-two, .ww-offers { grid-template-columns: 1fr; }
+      .ww-road { grid-template-columns: 1fr; gap: 1.4rem; }
+      .ww-road::before { top: 0.6rem; bottom: 0.6rem; left: 0.6rem; right: auto; width: 2px; height: auto; }
+      .ww-stop { text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.9rem; padding: 0; }
+      .ww-dot { margin: 0; }
+      .ww-stop.is-key .ww-dot { margin: -0.2rem 0 0 -0.2rem; }
+      .ww-stop p { margin-top: 0.2rem; }
+      .ww-bar { grid-template-columns: 5.2rem minmax(0, 1fr) 2.4rem; }
+      .ww-badge { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main id="main" class="pc-main">
+
+    <!-- ===== 1. Opening ===== -->
+    <section class="pc-section pc-hero">
+      <div class="pc-container">
+        <img src="/images/elvyn-logo.png" alt="ELVYN" class="pc-hero-banner" width="800" height="250" />
+        <p class="pc-eyebrow">Work with me</p>
+        <h1 class="pc-h1">YOU'VE GOT EVERYTHING HANDLED. <span class="pc-accent">EXCEPT THIS.</span></h1>
+        <p class="pc-lead">Your career is moving. You train. You're not a bad-looking guy. But with women, something keeps leaking.</p>
+
+        <div class="ww-visual ww-card" role="img" aria-label="Your life scored: career 8, gym 8, money 7, friends 8, women 2 out of 10">
+          <div class="ww-bars">
+            <div class="ww-bar"><span>Career</span><div class="ww-track"><div class="ww-fill" style="width:80%"></div></div><b>8/10</b></div>
+            <div class="ww-bar"><span>Gym</span><div class="ww-track"><div class="ww-fill" style="width:80%"></div></div><b>8/10</b></div>
+            <div class="ww-bar"><span>Money</span><div class="ww-track"><div class="ww-fill" style="width:70%"></div></div><b>7/10</b></div>
+            <div class="ww-bar"><span>Friends</span><div class="ww-track"><div class="ww-fill" style="width:80%"></div></div><b>8/10</b></div>
+            <div class="ww-bar is-low"><span>Women</span><div class="ww-track"><div class="ww-fill" style="width:20%"></div></div><b>2/10</b></div>
+          </div>
+        </div>
+        <p class="ww-cap">One bar is dragging the whole thing down.</p>
+
+        <p class="pc-body" style="margin-top:2rem">Maybe you get matches but the dates go nowhere. Maybe the first date feels great and then she goes quiet. Maybe you see a woman you'd love to talk to and talk yourself out of it before you take a step.</p>
+        <p class="pc-body">Every month this stays the same costs you. Another round of first dates that don't turn into second ones. Another holiday single. Another year wondering what the guys who make it look easy know that you don't.</p>
+        <p class="pc-body"><strong>You don't need more lines. You need someone to show you exactly where it's breaking.</strong></p>
+      </div>
+    </section>
+
+    <!-- ===== 2. The Energy Problem ===== -->
+    <section class="pc-section">
+      <div class="pc-container">
+        <p class="pc-eyebrow">The Energy Problem</p>
+        <h2 class="pc-h2">If she said yes to the date, <span class="pc-accent">she's already attracted to you.</span></h2>
+        <p class="pc-body">Most guys lose her after that, on the date, because of how they show up. They put her on a pedestal. They interview her instead of leading. They wait for a sign instead of making the move. She never feels tension, so the night feels friendly and forgettable.</p>
+
+        <div class="ww-visual ww-two" role="img" aria-label="The same date with two kinds of energy. Pedestal energy ends with no second date. Leader energy ends with a second date.">
+          <div class="ww-card ww-bad">
+            <h3>Pedestal energy</h3>
+            <ul class="ww-steps">
+              <li>Asks about her job, her trip, her family</li>
+              <li>Waits for her to give a sign</li>
+              <li>Plays it safe, no touch</li>
+              <li>"Let's do this again sometime"</li>
+            </ul>
+            <div class="ww-end">She goes quiet</div>
+          </div>
+          <div class="ww-card ww-good">
+            <h3>Leader energy</h3>
+            <ul class="ww-steps">
+              <li>Teases, plays, makes her laugh</li>
+              <li>Decides where the night goes</li>
+              <li>Builds tension and makes the move</li>
+              <li>Sets the next date before she leaves</li>
+            </ul>
+            <div class="ww-end">Second date</div>
+          </div>
+        </div>
+        <p class="ww-cap">Same girl. Same bar. Same outfit. Different energy.</p>
+
+        <p class="pc-body" style="margin-top:2rem">Fix how you see yourself next to women, and approaching, texting and closing stop feeling like a test you can fail.</p>
+        <div class="pc-cta"><a href="https://youtu.be/GsE2ITbp3oE" class="btn btn-ghost" target="_blank" rel="noopener">Watch The Energy Problem</a></div>
+      </div>
+    </section>
+
+    <!-- ===== 3. Timeline ===== -->
+    <section class="pc-section">
+      <div class="pc-container">
+        <p class="pc-eyebrow">What changes, and when</p>
+        <h2 class="pc-h2">Most guys see it shift in <span class="pc-accent">30 to 45 days.</span></h2>
+        <p class="pc-body">The rest of the 90 days makes it automatic.</p>
+
+        <ol class="ww-visual ww-road">
+          <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Week 1</span><p>Profile fixed, first real-world assignment done. You know where you were going wrong.</p></div></li>
+          <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Days 14&ndash;21</span><p>Dates on the calendar, with a plan for each one.</p></div></li>
+          <li class="ww-stop is-key"><span class="ww-dot"></span><div><span class="ww-when">Days 30&ndash;45</span><p>Leading the night and landing second dates.</p></div></li>
+          <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Days 46&ndash;90</span><p>Reps and debriefs until you don't have to think about it.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== 4. Proof ===== -->
+    <section class="pc-section">
+      <div class="pc-container">
+        <p class="pc-eyebrow">Proof</p>
+        <h2 class="pc-h2">He was 0 for 5. <span class="pc-accent">Then it clicked.</span></h2>
+        <p class="pc-body">I've coached 15+ men one-on-one. One came to me getting matches and first dates, but zero second dates in a year. On our first call we found it: no escalation. He thought he was being a gentleman. To her, the night was forgettable. Within a month he was bringing different energy and landing second dates consistently.</p>
+
+        <div class="ww-visual ww-card ww-ba" role="img" aria-label="Before: five first dates and zero second dates. After a month: second dates.">
+          <div>
+            <p class="ww-row-label">Before: 5 first dates</p>
+            <div class="ww-dates">
+              <div class="ww-date no"><b>&times;</b>no 2nd</div><div class="ww-date no"><b>&times;</b>no 2nd</div><div class="ww-date no"><b>&times;</b>no 2nd</div><div class="ww-date no"><b>&times;</b>no 2nd</div><div class="ww-date no"><b>&times;</b>no 2nd</div>
+            </div>
+          </div>
+          <div>
+            <p class="ww-row-label">One month in</p>
+            <div class="ww-dates">
+              <div class="ww-date yes"><b>&#10003;</b>2nd date</div><div class="ww-date yes"><b>&#10003;</b>2nd date</div><div class="ww-date yes"><b>&#10003;</b>2nd date</div><div class="ww-date yes"><b>&#10003;</b>2nd date</div><div class="ww-date yes"><b>&#10003;</b>2nd date</div>
+            </div>
+          </div>
+        </div>
+        <p class="ww-cap">Same guy. One fix.</p>
+
+        <div class="pc-carousel" aria-roledescription="carousel" aria-label="Messages from men I've helped" style="margin-top:2.5rem">
+          <ul class="pc-reviews" tabindex="0">
+            <li class="pc-review"><img src="/images/reviews/r02.png?v=8" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r20.png?v=1" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r01.png?v=3" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r17.png?v=4" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r19.png?v=6" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r05.png?v=4" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r06.png?v=3" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r07.png?v=2" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r10.png?v=2" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r11.png?v=2" alt="Message from a man Sean helped" loading="lazy" /></li>
+            <li class="pc-review"><img src="/images/reviews/r03.png?v=3" alt="Message from a man Sean helped" loading="lazy" /></li>
+          </ul>
+          <div class="pc-carousel-nav">
+            <button type="button" class="pc-arrow pc-prev" aria-label="Previous message">&#8249;</button>
+            <span class="pc-count" aria-live="polite">1 / 11</span>
+            <button type="button" class="pc-arrow pc-next-review" aria-label="Next message">&#8250;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. Offers ===== -->
+    <section class="pc-section" id="join">
+      <div class="pc-container">
+        <p class="pc-eyebrow">Two ways to work with me</p>
+        <h2 class="pc-h2">Same method. Same 90 days. <span class="pc-accent">How much of me do you want?</span></h2>
+      </div>
+      <div class="pc-container">
+        <div class="ww-visual ww-offers">
+          <div class="ww-card ww-offer">
+            <span class="ww-tag">Group</span>
+            <h3>The Inner Circle</h3>
+            <div class="ww-price">$1,200 <small>one payment, 3 months</small></div>
+            <ul>
+              <li>Weekly live group call, Wednesdays 8pm ET, recorded. Short teaching, then hot seat on real situations.</li>
+              <li>Send me 1 real conversation or text thread a week. Written breakdown within 24 hours.</li>
+              <li>A weekly real-world assignment, reviewed.</li>
+              <li>The full system in the private Skool.</li>
+            </ul>
+            <p class="ww-best">For guys who want the system and real feedback, alongside other men doing the same.</p>
+            <a href="https://buy.stripe.com/8x26oG30m1Bq5uH6bhbQY0h" class="btn btn-ghost ww-buy" data-item="Inner Circle">Join the Inner Circle</a>
+          </div>
+          <div class="ww-card ww-offer is-premium">
+            <span class="ww-tag">Private</span>
+            <h3>1:1 Coaching</h3>
+            <div class="ww-price">$3,000 <small>one payment, 3 months</small></div>
+            <ul>
+              <li>12 private calls, one a week, 45 to 60 minutes.</li>
+              <li>Text me anytime between calls, as things happen.</li>
+              <li>A plan before every date, a debrief after.</li>
+              <li>Instagram, Hinge and Bumble reviewed with you.</li>
+            </ul>
+            <p class="ww-best">For guys who want me in their pocket and guaranteed time every week.</p>
+            <a href="https://buy.stripe.com/dRm3cu9oKbc02iv6bhbQY0f" class="btn btn-primary ww-buy" data-item="1:1 Coaching">Start 1:1 Coaching</a>
+          </div>
+        </div>
+        <p class="ww-credit">Start in the Inner Circle and want 1:1 later? What you paid counts toward it.</p>
+        <!-- OPEN: urgency line goes here once Sean sets real numbers (1:1 spots per month, founding price, start dates) -->
+      </div>
+    </section>
+
+    <!-- ===== 6. Guarantee ===== -->
+    <section class="pc-section">
+      <div class="pc-container">
+        <p class="pc-eyebrow">My guarantee</p>
+        <h2 class="pc-h2">I can't promise you a girlfriend. <span class="pc-accent">Nobody can.</span></h2>
+        <p class="pc-body">Nobody controls who a woman picks, and anyone promising you that is lying. Here's what I can promise.</p>
+        <div class="ww-badge">
+          <div class="ww-seal"><div><b>90</b>DAYS</div></div>
+          <div>
+            <p>Do the work. Second dates by day 90, or I coach you free until you're there.</p>
+            <p>Show up to the calls and do the weekly assignments. The only way this doesn't work is if you don't.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 7. FAQ ===== -->
+    <section class="pc-section">
+      <div class="pc-container">
+        <p class="pc-eyebrow">Questions guys ask me</p>
+        <h2 class="pc-h2">FAQ</h2>
+        <div class="ww-faq">
+          <details><summary>Is this cheesy pickup lines?</summary><p>No. I won't tell you what to say. It's about how you show up, which is 90% of it.</p></details>
+          <details><summary>How do you actually work on inner game?</summary><p>It's built into everything. Each week you get an assignment out in the real world, and we go over how it went: where you hesitated, what you told yourself, what you'll do next time. Confidence comes from reps plus honest feedback.</p></details>
+          <details><summary>What do you cover between hello and the end of the night?</summary><p>All of it. Opening, conversation with tension instead of an interview, texting that turns a number into a date, then leading the date: touch, escalation and closing.</p></details>
+          <details><summary>Is the group hands-on, or just guys hyping each other up?</summary><p>Hands-on. Every week you send me one real conversation or text thread and get a written breakdown within 24 hours. That stays yours no matter how big the group gets.</p></details>
+          <details><summary>What happens as the group grows?</summary><p>Live call time gets shared. That's the tradeoff of group. Your weekly breakdown doesn't change. If you want guaranteed time with me every week, that's what 1:1 is for.</p></details>
+          <details><summary>Do I wait for the group to fill up?</summary><p>No. You pay, you get access, and you're on the next call.</p></details>
+          <details><summary>I want to think about it, or start in January.</summary><p>Take your time. This page isn't going anywhere. Just know the holidays come and go either way, and the guys who start now walk into the new year already ahead.</p></details>
+          <details><summary>Will this work where I live?</summary><p>Yes. Women like different things, but what makes them feel attraction on a date is the same in New York, Miami or San Diego.</p></details>
+          <details><summary>Is it one payment? How do I pay?</summary><p>One payment through Stripe. You get access right away, plus the link to book your first call if you're 1:1.</p></details>
+          <details><summary>How do I reach you?</summary><p>WhatsApp or Instagram, whichever you use more.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Close ===== -->
+    <section class="pc-section ww-center">
+      <div class="pc-container">
+        <h2 class="pc-h2">Ready to stop guessing?</h2>
+        <div class="pc-cta"><a href="#join" class="btn btn-primary">Pick your option</a></div>
+        <p class="ww-call">Not sure which one fits? Reply <strong>CALL</strong> in my DMs and we'll talk for 15 minutes.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; <span id="year"></span> ELVYN.</span>
+
+      <div style="display:flex; gap:1.2rem; align-items:center; flex-wrap:wrap;">
+        <a href="https://skool.com/elvyn-dating-lab-2700" target="_blank" rel="noopener"
+           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>
+          </svg>
+          <span>Skool</span>
+        </a>
+
+        <a href="https://tiktok.com/@seanwavy" target="_blank"
+           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+          <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/tiktok.svg"
+               style="width:18px; height:18px; filter:invert(80%);" alt="" />
+          <span>@seanwavy</span>
+        </a>
+
+        <a href="https://www.youtube.com/@seanwavy" target="_blank"
+           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+          <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/youtube.svg"
+               style="width:18px; height:18px; filter:invert(80%);" alt="" />
+          <span>YouTube</span>
+        </a>
+
+        <a href="https://www.instagram.com/seanwavy/" target="_blank"
+           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+          <img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg"
+               style="width:18px; height:18px; filter:invert(80%);" alt="" />
+          <span>@seanwavy</span>
+        </a>
+
+        <a href="mailto:seanbookerjr@elvynlabs.com"
+           style="display:flex; align-items:center; gap:0.4rem; color:#9ca3af; text-decoration:none; font-size:0.85rem;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+          <span>seanbookerjr@elvynlabs.com</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    document.querySelectorAll('a[href="#join"]').forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        document.getElementById("join").scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+      });
+    });
+
+    // Count checkout clicks in Google Analytics
+    document.querySelectorAll(".ww-buy").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (typeof gtag === "function") gtag("event", "begin_checkout", { item_name: btn.getAttribute("data-item") });
+      });
+    });
+
+    // Reviews carousel
+    (function () {
+      var track = document.querySelector(".pc-reviews");
+      if (!track) return;
+      var slides = track.children;
+      var count = document.querySelector(".pc-count");
+      function index() { return Math.round(track.scrollLeft / track.clientWidth); }
+      function go(i) {
+        i = (i + slides.length) % slides.length;
+        track.scrollTo({ left: i * track.clientWidth, behavior: reduceMotion.matches ? "auto" : "smooth" });
+      }
+      document.querySelector(".pc-prev").addEventListener("click", function () { go(index() - 1); });
+      document.querySelector(".pc-next-review").addEventListener("click", function () { go(index() + 1); });
+      track.addEventListener("scroll", function () { count.textContent = (index() + 1) + " / " + slides.length; }, { passive: true });
+    })();
+  </script>
+
+</body>
+</html>
