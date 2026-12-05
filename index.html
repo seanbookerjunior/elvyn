@@ -55,14 +55,6 @@
     .ww-badge p { color: #f9fafb; font-weight: 600; }
     .ww-badge p + p { font-weight: 400; font-size: 0.92rem; margin-top: 0.4rem; }
     @media (max-width: 680px) { .ww-badge { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
-    .ww-ticker { display: block; overflow: hidden; white-space: nowrap; text-decoration: none; color: #000;
-      background: linear-gradient(90deg, #2563eb, var(--ww-blue)); padding: 0.45rem 0 0.45rem 1rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; }
-    .ww-ticker-track { display: inline-flex; animation: ww-scroll 28s linear 3s infinite; }
-    .ww-ticker-track span { padding-right: 3rem; color: #fff; }
-    .ww-ticker-track b { text-transform: uppercase; letter-spacing: 0.12em; }
-    .ww-ticker:hover .ww-ticker-track { animation-play-state: paused; }
-    @keyframes ww-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    @media (prefers-reduced-motion: reduce) { .ww-ticker-track { animation-duration: 80s; } }
     .pc-hero .pc-hero-banner { margin-top: 0; }
     /* No grey text: everything readable is white */
     .pc-eyebrow, .pc-body, .pc-lead, .pc-quiet, .pc-count, .pc-main p, .pc-main label, .pc-main li, .pc-enter-hint, footer, footer a, footer span { color: #f9fafb; }
@@ -76,9 +68,6 @@
 <body>
 
   <main id="main" class="pc-main">
-    <div class="ww-ticker" role="note" aria-label="December 1:1 intake. Just 4 spots left.">
-      <div class="ww-ticker-track" aria-hidden="true"><span><b>December 1:1 intake</b> &middot; Just 4 spots left for men who want a custom plan to go from talking-stages and first dates that fail to second dates in 45 days</span><span><b>December 1:1 intake</b> &middot; Just 4 spots left for men who want a custom plan to go from talking-stages and first dates that fail to second dates in 45 days</span></div>
-    </div>
 
 
     <!-- ===== 2. Video ===== -->
