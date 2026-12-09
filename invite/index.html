@@ -122,10 +122,6 @@
     .ww-intake strong { color: #f9fafb; }
     .ww-intake .ww-intake-tag { font-size: 0.6rem; letter-spacing: 0.14em; padding: 0.22rem 0.6rem; }
     .ww-intake .btn { padding: 0.4rem 0.95rem; font-size: 0.65rem; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3); }
-    .ww-note { margin: 0 auto 2.2rem; padding: 1.1rem 1.3rem; border-left: 2px solid var(--ww-blue); background: rgba(15, 23, 42, 0.6); border-radius: 0 12px 12px 0; }
-    .ww-note p { color: var(--ww-text); font-size: 0.95rem; }
-    .ww-note p + p { margin-top: 0.7rem; }
-    .ww-note ol { margin: 0.7rem 0 0 1.2rem; color: #f9fafb; font-weight: 600; font-size: 0.95rem; display: grid; gap: 0.3rem; }
     .ww-punch li { font-size: clamp(1.05rem, 2.6vw, 1.3rem); color: #f9fafb; font-weight: 600; line-height: 1.35; }
     .ww-punch li.dim { color: var(--ww-muted); font-weight: 400; font-size: clamp(0.98rem, 2.4vw, 1.1rem); }
     .ww-punch li.hit { color: #f9fafb; font-weight: 700; margin-top: 0.6rem; }
@@ -177,14 +173,6 @@
     .ww-promise { list-style: none; padding: 0; margin: 1.1rem 0 0; display: grid; gap: 0.6rem; }
     .ww-promise li { position: relative; padding-left: 1.3rem; color: #f9fafb; font-weight: 600; font-size: 1rem; }
     .ww-promise li::before { content: ""; position: absolute; left: 0; top: 0.55rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #38bdf8; }
-    .ww-ticker { display: block; overflow: hidden; white-space: nowrap; text-decoration: none; color: #000;
-      background: linear-gradient(90deg, #2563eb, var(--ww-blue)); padding: 0.45rem 0 0.45rem 1rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; }
-    .ww-ticker-track { display: inline-flex; animation: ww-scroll 28s linear 3s infinite; }
-    .ww-ticker-track span { padding-right: 3rem; color: #fff; }
-    .ww-ticker-track b { text-transform: uppercase; letter-spacing: 0.12em; }
-    .ww-ticker:hover .ww-ticker-track { animation-play-state: paused; }
-    @keyframes ww-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    @media (prefers-reduced-motion: reduce) { .ww-ticker-track { animation-duration: 80s; } }
     .pc-hero .pc-hero-banner { margin-top: 0; }
   </style>
 </head>
@@ -192,19 +180,11 @@
 <body>
 
   <main id="main" class="pc-main">
-    <div class="ww-ticker" role="note" aria-label="December 1:1 intake. Just 4 spots left.">
-      <div class="ww-ticker-track" aria-hidden="true"><span><b>December 1:1 intake</b> &middot; Just 4 spots left for men who want a custom plan to go from talking-stages and first dates that fail to second dates in 45 days</span><span><b>December 1:1 intake</b> &middot; Just 4 spots left for men who want a custom plan to go from talking-stages and first dates that fail to second dates in 45 days</span></div>
-    </div>
 
     <!-- ===== 1. Opening ===== -->
     <section class="pc-section pc-hero">
       <div class="pc-container">
         <img src="/images/elvyn-logo.png" alt="ELVYN" class="pc-hero-banner" width="800" height="250" />
-        <div class="ww-note">
-          <p>A quick note. This link only goes to guys who:</p>
-          <ol type="a"><li>I believe I can help</li><li>I want to work with</li></ol>
-          <p>So if you're reading this, you're in.</p>
-        </div>
         <h1 class="pc-h1" style="text-transform:none">Fix Your Energy <span class="ww-arrow" aria-hidden="true">&rarr;</span> <span class="pc-accent">Everything With Women Changes.</span></h1>
         <p class="pc-body" style="margin-top:1.2rem">First dates that go ghost. Matches and talking-stages that go nowhere. Freezing before you walk over.</p>
         <p class="pc-body" style="margin-top:0.8rem">Here's exactly what we do about it.</p>
