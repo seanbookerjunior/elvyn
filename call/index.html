@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ELVYN Live Call Script</title>
+<style>
+  :root {
+    --bg: #0e0f12; --panel: #17191e; --panel2: #1e2128; --line: #2a2e37;
+    --text: #eceef2; --muted: #8b93a3; --accent: #e8c46b; --him: #7fb7ff; --you: #9be3a7;
+    --warn: #ff8a7a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel2);
+    color: var(--text); border-radius: 8px; padding: 7px 12px; }
+  button:hover { border-color: #444a57; }
+  button.primary { background: var(--accent); color: #1a1406; border-color: var(--accent); font-weight: 650; }
+  button.stop { background: #3a1d1b; border-color: #6b302a; color: #ffd6d0; }
+  input, textarea, select { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; width: 100%; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--bg); z-index: 5; }
+  header .brand { font-weight: 750; letter-spacing: .06em; margin-right: 6px; }
+  header .name { width: 180px; }
+  header .spacer { flex: 1; }
+  .status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #555; display: inline-block; }
+  .dot.live { background: #e5484d; box-shadow: 0 0 0 0 rgba(229,72,77,.6); animation: pulse 1.6s infinite; }
+  .dot.think { background: var(--accent); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(229,72,77,.6);} 70% { box-shadow: 0 0 0 8px rgba(229,72,77,0);} 100% { box-shadow: 0 0 0 0 rgba(229,72,77,0);} }
+  .timer { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-width: 44px; }
+
+  main { display: grid; grid-template-columns: minmax(300px, 0.9fr) 1.6fr; gap: 14px; padding: 14px 16px 230px; }
+  .col h2 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 4px 2px 10px; font-weight: 650; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .card .label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; font-weight: 650; }
+  .card .val { white-space: pre-wrap; }
+  .card .quote { color: var(--him); font-style: italic; margin-top: 4px; }
+  .card.empty .val { color: #5b6270; }
+  .card ul { margin: 2px 0 0; padding-left: 18px; }
+  .card li { margin: 3px 0; }
+  .asknext { border-color: #4a3f22; background: #1d1a12; }
+  .asknext .label { color: var(--accent); }
+  .obj { border-color: #5a2a25; }
+  .obj .label { color: var(--warn); }
+
+  .pitch { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px 22px 16px; }
+  .beat { padding: 14px 0; border-bottom: 1px solid var(--line); position: relative; }
+  .beat:last-child { border-bottom: 0; }
+  .beat .bh { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .beat .tag { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .beat .lock { font-size: 11px; color: var(--muted); border: 0; background: none; padding: 0 4px; }
+  .beat .lock.on { color: var(--accent); }
+  .beat .say { font-size: 20px; line-height: 1.5; outline: none; white-space: pre-wrap; }
+  .beat .say:focus { background: #1b1e25; border-radius: 6px; }
+  .beat .say.placeholder { color: #5b6270; font-size: 16px; }
+  .beat.flash .say { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: rgba(232,196,107,.18);} to { background: transparent; } }
+  .price { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  .responses .card .label { color: var(--warn); }
+  .responses .card .val { font-size: 17px; }
+
+  #transcriptWrap { position: fixed; left: 0; right: 0; bottom: 0; height: 210px; background: #0b0c0f; border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; z-index: 4; }
+  #transcriptWrap .bar { display: flex; gap: 8px; align-items: center; padding: 6px 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  #transcript { flex: 1; overflow-y: auto; padding: 8px 16px; font-size: 14px; }
+  #transcript .ln { margin: 2px 0; }
+  #transcript .who { font-weight: 700; margin-right: 6px; font-size: 12px; }
+  #transcript .him .who { color: var(--him); }
+  #transcript .you .who { color: var(--you); }
+  #transcript .call .who { color: var(--muted); }
+  #transcript .interim { color: var(--muted); }
+
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; width: min(620px, 94vw); padding: 20px 22px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin: 0 0 6px; }
+  dialog p.help { color: var(--muted); font-size: 13px; margin: 4px 0 12px; }
+  dialog label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  dialog textarea { min-height: 220px; }
+  .err { color: var(--warn); font-size: 13px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">ELVYN</span>
+  <input id="prospectName" class="name" placeholder="His name">
+  <button id="startBtn" class="primary">Start listening</button>
+  <span class="status"><span id="dot" class="dot"></span><span id="statusText">Not listening</span></span>
+  <span id="timer" class="timer"></span>
+  <span class="spacer"></span>
+  <button id="updateBtn" title="Re-read the call and rewrite the script now">Update now</button>
+  <button id="pasteBtn" title="Paste a transcript (Fathom, notes) instead of listening">Paste transcript</button>
+  <button id="copyBtn" title="Copy his notes and the transcript">Copy recap</button>
+  <button id="newBtn" title="Clear everything for the next call">New call</button>
+  <button id="settingsBtn">Settings</button>
+</header>
+
+<main>
+  <section class="col">
+    <h2>What he's told you</h2>
+    <div id="notes"></div>
+  </section>
+  <section class="col">
+    <h2>Your pitch, written for him</h2>
+    <div class="pitch" id="pitch"></div>
+    <div class="responses" id="responses"></div>
+  </section>
+</main>
+
+<div id="transcriptWrap">
+  <div class="bar"><span>Live transcript</span><span class="spacer" style="flex:1"></span><span id="sources"></span></div>
+  <div id="transcript"></div>
+</div>
+
+<dialog id="settings">
+  <h3>Settings</h3>
+  <p class="help">Keys stay in this browser only. They are never put in the page or sent anywhere except to Deepgram (speech to text) and Anthropic (Claude).</p>
+  <label>Deepgram API key (hears the call, tells you and him apart)</label>
+  <input id="dgKey" type="password" placeholder="Deepgram key" autocomplete="off">
+  <label>Anthropic API key (reads the call, writes your pitch)</label>
+  <input id="anKey" type="password" placeholder="sk-ant-..." autocomplete="off">
+  <label>How to listen</label>
+  <select id="mode">
+    <option value="deepgram">Google Meet tab + my mic (best: knows who is talking)</option>
+    <option value="browser">Laptop mic only, free (no Deepgram key, can't tell who is talking)</option>
+  </select>
+  <label>Price line (said at the end of the pitch)</label>
+  <input id="priceLine" placeholder="It's $3,000 for the three months, paid upfront.">
+  <div class="row"><button id="settingsCancel">Close</button><button id="settingsSave" class="primary">Save</button></div>
+</dialog>
+
+<dialog id="paste">
+  <h3>Paste a transcript</h3>
+  <p class="help">Paste a Fathom transcript or your notes. Lines starting with your name count as you, everything else as him.</p>
+  <textarea id="pasteText" placeholder="Sean: So what made you reach out?&#10;Mike: Honestly I keep getting the 'I'm not feeling a spark' text..."></textarea>
+  <div class="row"><button id="pasteCancel">Cancel</button><button id="pasteGo" class="primary">Fill the script</button></div>
+</dialog>
+
+<script type="module">
+import Anthropic from "https://esm.sh/@anthropic-ai/sdk@1.20.0";
+
+const $ = (id) => document.getElementById(id);
+const LS = {
+  get: (k, d = "") => localStorage.getItem("elvyn_call_" + k) ?? d,
+  set: (k, v) => localStorage.setItem("elvyn_call_" + k, v),
+};
+const DEFAULT_PRICE = "It's $3,000 for the three months, paid upfront.";
+
+// ---------- State ----------
+let lines = [];          // {who: 'you'|'him'|'call', text, t}
+let interim = { you: "", him: "", call: "" };
+let state = null;        // last analysis from Claude
+const locked = {};       // pitch beat id -> text Sean edited by hand
+let lastAnalyzedCount = 0, lastAnalyzedAt = 0, inFlight = false, rerun = false;
+let startedAt = 0, timerInt = null, loopInt = null;
+let capture = { streams: [], sockets: [], recorders: [], keepalives: [], recog: null, running: false };
+
+// ---------- Program + voice (from Sean's hub: 3-month 1:1 mentorship) ----------
+const SYSTEM = `You are the live sales-call assistant for Sean, a dating coach (ELVYN). Sean is on a camera-on Google Meet sales call with a guy who wants help with dating. You read the call transcript as it happens and do two jobs:
+1) Pull out what HE has said: his goal, his pain, his stories, what he's tried, why it matters to him, timeline, money signals, objections. Use his actual words where you can ("his_words" = a short exact quote from the transcript, or "" if he hasn't said it).
+2) Write the "explaining the program" part of the call for Sean to read out loud, built entirely around this guy.
+
+THE PROGRAM (only claim these):
+- 3-month 1:1 mentorship with Sean.
+- A 45-60 minute 1:1 call every week on Google Meet, camera on (12 calls).
+- Between calls he texts Sean on WhatsApp and Sean replies within the hour: before a date, after a date, when she sends something and he doesn't know what to say.
+- Pre-date planning (venue, texts, when to make the move), post-date debriefs, dating profile reviews (Hinge/Bumble/Instagram), real-world reps he reports back on.
+- Price is said separately by Sean; never write a price in the pitch.
+
+PITCH STRUCTURE (each beat is 1-4 short spoken sentences):
+- open: his goal, in his words. "From what you told me, you want ___. Here's how we get you there in 3 months."
+- month1: "Month one, you'll know exactly why it's not working." Tie it to HIS specific leak (where his stories die).
+- month2: "Month two, dates turn into second dates." Tie it to his specific moment (the kiss, the move, tension, her tests, texting after).
+- month3: "Month three, you're the one choosing." Tie it to his deeper goal (girlfriend, wife, kids, not chasing).
+- pocket: "And the whole time, it's like having me in your pocket." Then make it concrete with HIS situations: before the date with the girl he mentioned, after the date, when she texts something.
+- close: tie back to his pain. "Imagine three months from now. Instead of ___, you're ___. That's what this is."
+Rules for the pitch: outcomes, not a feature list. Never say "you get a weekly call"; say what changes for him ("every week we fix what happened on your last date"). Use his names, places, apps and stories. Sean's voice: casual, direct, peer to peer, confident, plain words, short sentences, no hype words, no emojis, no em dashes. Never use "big brother" framing (many clients are older than Sean). Don't invent facts he hasn't said; if something is unknown, write the beat with a natural general line instead of brackets. Early in the call, still write a usable draft and improve it as he talks.
+
+ASK NEXT: list up to 3 short questions Sean should still ask to make the pitch land (things missing: his goal in his own words, the last date that died and where, why now / what it costs him emotionally, timeline to start, what he's tried, decision-maker / money). Write them as Sean would say them. Empty list once you have enough.
+
+OBJECTION RESPONSES: for each objection or hesitation he has raised (price, timing, "need to think", "can I do it myself", trust), give Sean one short, calm response in his voice that ties back to what the guy said. Sean never drops the price.
+
+The transcript labels SEAN for Sean and HIM for the prospect. If labelled CALL, speakers are mixed; work out who is who from context. Transcripts come from speech recognition and contain errors; read through them.
+If a field in "Sean's locked lines" is given, keep it exactly; don't rewrite that beat.`;
+
+const S = (desc) => ({ type: "string", description: desc });
+const SCHEMA = {
+  type: "object", additionalProperties: false,
+  required: ["name", "snapshot", "goal", "pain", "stories", "tried", "why", "diagnosis", "timeline_money", "objections", "ask_next", "pitch", "objection_responses"],
+  properties: {
+    name: S("His first name if said, else empty"),
+    snapshot: S("One line: who he is (age, work, location, situation) from what he said"),
+    goal: { type: "object", additionalProperties: false, required: ["summary", "his_words"], properties: { summary: S("What he wants"), his_words: S("Exact short quote or empty") } },
+    pain: { type: "object", additionalProperties: false, required: ["summary", "his_words"], properties: { summary: S("What's going wrong now"), his_words: S("Exact short quote or empty") } },
+    stories: { type: "array", items: S("One story: girl/date, what happened, where it died") },
+    tried: { type: "array", items: S("Something he has already tried") },
+    why: { type: "object", additionalProperties: false, required: ["summary", "his_words"], properties: { summary: S("Why it matters to him / what it costs him"), his_words: S("Exact short quote or empty") } },
+    diagnosis: S("Sean's read on the real leak, one or two sentences, plain words. Empty if too early"),
+    timeline_money: S("When he wants to start, money/decision signals. Empty if unknown"),
+    objections: { type: "array", items: S("Objection or hesitation he raised, short") },
+    ask_next: { type: "array", items: S("Question Sean should ask next") },
+    pitch: { type: "object", additionalProperties: false, required: ["open", "month1", "month2", "month3", "pocket", "close"],
+      properties: { open: S("Spoken"), month1: S("Spoken"), month2: S("Spoken"), month3: S("Spoken"), pocket: S("Spoken"), close: S("Spoken") } },
+    objection_responses: { type: "array", items: { type: "object", additionalProperties: false, required: ["objection", "response"], properties: { objection: S("The objection"), response: S("What Sean says back") } } },
+  },
+};
+
+const BEATS = [
+  ["open", "Open with his goal"],
+  ["month1", "Month 1: find the leak"],
+  ["month2", "Month 2: dates turn into second dates"],
+  ["month3", "Month 3: you're choosing"],
+  ["pocket", "Me in your pocket"],
+  ["close", "Tie it to his pain"],
+];
+
+// ---------- Rendering ----------
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function card(label, body, cls = "") {
+  const empty = !body || (Array.isArray(body) && !body.length);
+  let html = "";
+  if (empty) html = `<div class="val">Listening...</div>`;
+  else if (Array.isArray(body)) html = `<ul>${body.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`;
+  else if (typeof body === "object") html = `<div class="val">${esc(body.summary || "Listening...")}</div>${body.his_words ? `<div class="quote">"${esc(body.his_words)}"</div>` : ""}`;
+  else html = `<div class="val">${esc(body)}</div>`;
+  const isEmpty = empty || (typeof body === "object" && !Array.isArray(body) && !body.summary);
+  return `<div class="card ${cls} ${isEmpty ? "empty" : ""}"><div class="label">${label}</div>${html}</div>`;
+}
+
+function renderNotes() {
+  const s = state || {};
+  let h = "";
+  if (s.ask_next?.length) h += card("Ask next", s.ask_next, "asknext");
+  if (s.snapshot) h += card("Who he is", s.snapshot);
+  h += card("His goal", s.goal);
+  h += card("His pain", s.pain);
+  h += card("Stories (where it dies)", s.stories);
+  h += card("Why it matters to him", s.why);
+  h += card("What he's tried", s.tried);
+  if (s.diagnosis) h += card("Your read", s.diagnosis);
+  h += card("Timeline / money", s.timeline_money);
+  if (s.objections?.length) h += card("Objections", s.objections, "obj");
+  $("notes").innerHTML = h;
+}
+
+let lastPitch = {};
+function renderPitch() {
+  const p = state?.pitch || {};
+  const el = $("pitch");
+  if (!el.children.length) {
+    el.innerHTML = BEATS.map(([id, label]) => `
+      <div class="beat" data-id="${id}">
+        <div class="bh"><span class="tag">${label}</span><button class="lock" title="Lock this line so it stops updating">unlocked</button></div>
+        <div class="say placeholder" contenteditable="true" spellcheck="false">Fills in as he talks...</div>
+      </div>`).join("") + `<div class="price" id="priceShow"></div>`;
+    el.querySelectorAll(".beat").forEach((b) => {
+      const id = b.dataset.id, say = b.querySelector(".say"), lock = b.querySelector(".lock");
+      say.addEventListener("focus", () => { if (say.classList.contains("placeholder")) { say.textContent = ""; say.classList.remove("placeholder"); } });
+      say.addEventListener("input", () => { locked[id] = say.textContent; setLock(lock, true); });
+      lock.addEventListener("click", () => {
+        if (locked[id] !== undefined) { delete locked[id]; setLock(lock, false); }
+        else { locked[id] = say.textContent; setLock(lock, true); }
+      });
+    });
+  }
+  $("priceShow").textContent = "Then: " + (LS.get("price") || DEFAULT_PRICE) + ' "Want to start?" (Send the payment link on the call.)';
+  for (const [id] of BEATS) {
+    if (locked[id] !== undefined) continue;
+    const b = el.querySelector(`.beat[data-id="${id}"]`), say = b.querySelector(".say");
+    if (document.activeElement === say) continue;
+    const txt = p[id];
+    if (txt && txt !== lastPitch[id]) {
+      say.textContent = txt; say.classList.remove("placeholder");
+      b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
+    }
+  }
+  lastPitch = { ...p };
+  const r = state?.objection_responses || [];
+  $("responses").innerHTML = r.length ? `<h2 style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 2px 10px">If he pushes back</h2>` +
+    r.map((o) => card(esc(o.objection), o.response)).join("") : "";
+}
+function setLock(btn, on) { btn.classList.toggle("on", on); btn.textContent = on ? "locked" : "unlocked"; }
+
+function renderTranscript() {
+  const t = $("transcript");
+  const atBottom = t.scrollTop + t.clientHeight >= t.scrollHeight - 30;
+  const label = (w) => (w === "you" ? "YOU" : w === "him" ? (($("prospectName").value || "HIM").toUpperCase()) : "CALL");
+  let h = lines.slice(-200).map((l) => `<div class="ln ${l.who}"><span class="who">${esc(label(l.who))}</span>${esc(l.text)}</div>`).join("");
+  for (const w of ["you", "him", "call"]) if (interim[w]) h += `<div class="ln ${w} interim"><span class="who">${esc(label(w))}</span>${esc(interim[w])}</div>`;
+  t.innerHTML = h;
+  if (atBottom) t.scrollTop = t.scrollHeight;
+}
+
+function setStatus(text, kind = "") { $("statusText").textContent = text; $("dot").className = "dot " + kind; }
+
+// ---------- Transcript handling ----------
+function addFinal(who, text) {
+  text = text.trim(); if (!text) return;
+  const last = lines[lines.length - 1];
+  if (last && last.who === who && Date.now() - last.t < 4000) { last.text += " " + text; last.t = Date.now(); }
+  else lines.push({ who, text, t: Date.now() });
+  interim[who] = "";
+  renderTranscript();
+}
+
+function transcriptText() {
+  return lines.map((l) => `${l.who === "you" ? "SEAN" : l.who === "him" ? "HIM" : "CALL"}: ${l.text}`).join("\n");
+}
+
+// ---------- Claude ----------
+let client = null;
+function getClient() {
+  const key = LS.get("anKey");
+  if (!key) return null;
+  if (!client || client._key !== key) { client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true }); client._key = key; }
+  return client;
+}
+
+async function analyze(force = false) {
+  if (inFlight) { rerun = true; return; }
+  if (!lines.length) return;
+  if (!force && lines.length === lastAnalyzedCount) return;
+  const c = getClient();
+  if (!c) { setStatus("Add your Anthropic key in Settings", ""); openSettings(); return; }
+  inFlight = true; rerun = false;
+  const count = lines.length;
+  const wasLive = capture.running;
+  setStatus(wasLive ? "Listening · updating script..." : "Writing script...", "think");
+  const lockedTxt = Object.keys(locked).length ? Object.entries(locked).map(([k, v]) => `${k}: ${v}`).join("\n") : "(none)";
+  const userMsg = `His name (if Sean typed it): ${$("prospectName").value || "(unknown)"}\n\nSean's locked lines:\n${lockedTxt}\n\nCall transcript so far:\n${transcriptText()}`;
+  const req = {
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
+    system: SYSTEM,
+    messages: [{ role: "user", content: userMsg }],
+  };
+  try {
+    let msg;
+    try {
+      msg = await c.beta.messages.create({ ...req, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
+    } catch (e) {
+      if (e?.status === 400 && /fallback/i.test(e?.message || "")) msg = await c.messages.create(req);
+      else throw e;
+    }
+    if (msg.stop_reason === "refusal") throw new Error("Claude declined this update. Try Update now.");
+    const txt = msg.content.find((b) => b.type === "text")?.text || "";
+    state = JSON.parse(txt);
+    if (state.name && !$("prospectName").value) $("prospectName").value = state.name;
+    lastAnalyzedCount = count; lastAnalyzedAt = Date.now();
+    renderNotes(); renderPitch(); renderTranscript();
+    saveSession();
+    setStatus(capture.running ? "Listening" : "Script updated", capture.running ? "live" : "");
+  } catch (e) {
+    console.error(e);
+    setStatus("Update failed: " + (e?.message || e).toString().slice(0, 90), "");
+  } finally {
+    inFlight = false;
+    if (rerun) setTimeout(() => analyze(), 500);
+  }
+}
+
+// Update every ~25s while new speech comes in.
+function loopTick() {
+  if (!capture.running || inFlight) return;
+  const newLines = lines.length - lastAnalyzedCount;
+  const since = Date.now() - lastAnalyzedAt;
+  if (newLines > 0 && (since > 25000 || (lastAnalyzedCount === 0 && lines.length >= 3))) analyze();
+}
+
+// ---------- Listening: Deepgram (two channels) ----------
+async function openDeepgram(stream, who) {
+  const key = LS.get("dgKey");
+  const url = "wss://api.deepgram.com/v1/listen?model=nova-3&language=en&smart_format=true&punctuate=true&interim_results=true&endpointing=400";
+  const ws = new WebSocket(url, ["token", key]);
+  capture.sockets.push(ws);
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error("Deepgram refused the connection. Check the key.")); });
+  ws.onmessage = (ev) => {
+    let d; try { d = JSON.parse(ev.data); } catch { return; }
+    const alt = d?.channel?.alternatives?.[0]; if (!alt) return;
+    if (d.is_final) addFinal(who, alt.transcript);
+    else { interim[who] = alt.transcript; renderTranscript(); }
+  };
+  ws.onclose = () => { if (capture.running) setStatus(`Lost ${who === "you" ? "your mic" : "his audio"} stream. Stop and start again.`, ""); };
+  const rec = new MediaRecorder(new MediaStream(stream.getAudioTracks()), { mimeType: "audio/webm;codecs=opus" });
+  rec.ondataavailable = (e) => { if (e.data.size && ws.readyState === 1) ws.send(e.data); };
+  rec.start(250);
+  capture.recorders.push(rec);
+  capture.keepalives.push(setInterval(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ type: "KeepAlive" })); }, 8000));
+}
+
+async function startDeepgram() {
+  if (!LS.get("dgKey")) throw new Error("Add your Deepgram key in Settings (or switch to 'Laptop mic only').");
+  setStatus("Pick the Google Meet tab and tick 'Also share tab audio'", "think");
+  const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false }, systemAudio: "include", selfBrowserSurface: "exclude", preferCurrentTab: false });
+  capture.streams.push(disp);
+  if (!disp.getAudioTracks().length) {
+    disp.getTracks().forEach((t) => t.stop());
+    throw new Error("No audio was shared. Share the Google Meet TAB (Chrome Tab), and keep 'Also share tab audio' on.");
+  }
+  disp.getVideoTracks().forEach((t) => (t.onended = () => stopListening()));
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  capture.streams.push(mic);
+  await openDeepgram(disp, "him");
+  await openDeepgram(mic, "you");
+  $("sources").textContent = "His audio: Meet tab · Your audio: mic";
+}
+
+// ---------- Listening: free browser mic (no speaker labels) ----------
+function startBrowser() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) throw new Error("This browser can't do free listening. Use Chrome, or add a Deepgram key.");
+  const r = new SR(); r.continuous = true; r.interimResults = true; r.lang = "en-US";
+  r.onresult = (e) => {
+    let inter = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) addFinal("call", e.results[i][0].transcript);
+      else inter += e.results[i][0].transcript;
+    }
+    interim.call = inter; renderTranscript();
+  };
+  r.onend = () => { if (capture.running) try { r.start(); } catch {} };
+  r.onerror = (e) => { if (e.error === "not-allowed") { setStatus("Mic blocked. Allow the microphone for this page.", ""); stopListening(); } };
+  r.start();
+  capture.recog = r;
+  $("sources").textContent = "Laptop mic (play the call out loud, no headphones)";
+}
+
+async function startListening() {
+  try {
+    capture.running = true;
+    if ((LS.get("mode") || "deepgram") === "deepgram") await startDeepgram(); else startBrowser();
+    startedAt = startedAt || Date.now();
+    timerInt = setInterval(() => { const s = Math.floor((Date.now() - startedAt) / 1000); $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+    loopInt = setInterval(loopTick, 3000);
+    $("startBtn").textContent = "Stop"; $("startBtn").className = "stop";
+    setStatus("Listening", "live");
+  } catch (e) {
+    stopListening(true);
+    setStatus(e.message || String(e), "");
+  }
+}
+
+function stopListening(silent = false) {
+  capture.running = false;
+  capture.recorders.forEach((r) => { try { r.stop(); } catch {} });
+  capture.sockets.forEach((s) => { try { s.send(JSON.stringify({ type: "CloseStream" })); s.close(); } catch {} });
+  capture.streams.forEach((st) => st.getTracks().forEach((t) => t.stop()));
+  capture.keepalives.forEach(clearInterval);
+  if (capture.recog) { try { capture.recog.stop(); } catch {} }
+  capture = { streams: [], sockets: [], recorders: [], keepalives: [], recog: null, running: false };
+  clearInterval(timerInt); clearInterval(loopInt);
+  $("startBtn").textContent = "Start listening"; $("startBtn").className = "primary";
+  if (!silent) { setStatus("Stopped", ""); analyze(true); }
+}
+
+// ---------- Session save/restore (survives a refresh) ----------
+function saveSession() { LS.set("session", JSON.stringify({ lines, state, locked, name: $("prospectName").value, startedAt })); }
+function loadSession() {
+  try {
+    const s = JSON.parse(LS.get("session") || "null"); if (!s) return;
+    lines = s.lines || []; state = s.state; Object.assign(locked, s.locked || {}); $("prospectName").value = s.name || ""; startedAt = s.startedAt || 0;
+    lastAnalyzedCount = lines.length;
+  } catch {}
+}
+
+// ---------- Buttons ----------
+function openSettings() {
+  $("dgKey").value = LS.get("dgKey"); $("anKey").value = LS.get("anKey");
+  $("mode").value = LS.get("mode") || "deepgram"; $("priceLine").value = LS.get("price") || DEFAULT_PRICE;
+  if (!$("settings").open) $("settings").showModal();
+}
+$("settingsBtn").onclick = openSettings;
+$("settingsCancel").onclick = () => $("settings").close();
+$("settingsSave").onclick = () => {
+  LS.set("dgKey", $("dgKey").value.trim()); LS.set("anKey", $("anKey").value.trim());
+  LS.set("mode", $("mode").value); LS.set("price", $("priceLine").value.trim() || DEFAULT_PRICE);
+  $("settings").close(); renderPitch(); setStatus("Saved", "");
+};
+$("startBtn").onclick = () => (capture.running ? stopListening() : startListening());
+$("updateBtn").onclick = () => analyze(true);
+$("pasteBtn").onclick = () => $("paste").showModal();
+$("pasteCancel").onclick = () => $("paste").close();
+$("pasteGo").onclick = () => {
+  const raw = $("pasteText").value.trim(); if (!raw) return;
+  const me = /^(sean|you|me|elvyn)\b/i;
+  for (const ln of raw.split(/\n+/)) {
+    const m = ln.match(/^\s*(?:\[?[\d:]+\]?\s*[-–]?\s*)?([A-Za-z][\w .'-]{0,30}):\s*(.+)$/);
+    if (m) lines.push({ who: me.test(m[1].trim()) ? "you" : "him", text: m[2], t: Date.now() });
+    else if (ln.trim()) lines.push({ who: "call", text: ln.trim(), t: Date.now() });
+  }
+  $("paste").close(); renderTranscript(); analyze(true);
+};
+$("copyBtn").onclick = async () => {
+  const s = state || {};
+  const parts = [
+    `Call with ${$("prospectName").value || "prospect"} (${new Date().toLocaleString()})`,
+    s.snapshot && `Who: ${s.snapshot}`,
+    s.goal?.summary && `Goal: ${s.goal.summary}${s.goal.his_words ? ` ("${s.goal.his_words}")` : ""}`,
+    s.pain?.summary && `Pain: ${s.pain.summary}${s.pain.his_words ? ` ("${s.pain.his_words}")` : ""}`,
+    s.why?.summary && `Why it matters: ${s.why.summary}`,
+    s.stories?.length && `Stories:\n- ${s.stories.join("\n- ")}`,
+    s.tried?.length && `Tried: ${s.tried.join("; ")}`,
+    s.diagnosis && `Read: ${s.diagnosis}`,
+    s.timeline_money && `Timeline/money: ${s.timeline_money}`,
+    s.objections?.length && `Objections: ${s.objections.join("; ")}`,
+    `\nTranscript:\n${transcriptText()}`,
+  ].filter(Boolean);
+  await navigator.clipboard.writeText(parts.join("\n"));
+  setStatus("Recap copied", "");
+};
+$("newBtn").onclick = () => {
+  if (lines.length && !confirmClear()) return;
+  if (capture.running) stopListening(true);
+  lines = []; state = null; interim = { you: "", him: "", call: "" }; lastPitch = {};
+  for (const k in locked) delete locked[k];
+  lastAnalyzedCount = 0; startedAt = 0; $("timer").textContent = ""; $("prospectName").value = "";
+  $("pitch").innerHTML = ""; LS.set("session", "");
+  renderNotes(); renderPitch(); renderTranscript(); setStatus("Ready for the next call", "");
+};
+let clearArmed = 0;
+function confirmClear() {
+  // Two clicks within 3 seconds, so a stray click doesn't wipe a live call.
+  if (Date.now() - clearArmed < 3000) return true;
+  clearArmed = Date.now(); setStatus("Click New call again to clear this call", ""); return false;
+}
+$("prospectName").addEventListener("input", () => { renderTranscript(); saveSession(); });
+
+// ---------- Boot ----------
+loadSession();
+renderNotes(); renderPitch(); renderTranscript();
+if (!LS.get("anKey")) setStatus("Open Settings to add your keys", "");
+window.__elvyn = { addFinal, analyze, get state() { return state; } };
+</script>
+</body>
+</html>
