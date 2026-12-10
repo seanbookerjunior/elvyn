@@ -487,5 +487,31 @@
     })();
   </script>
 
+  <script>
+    // Video watch tracking: sends GA4 events for self-hosted videos (start, 25/50/75%, complete).
+    (function () {
+      document.querySelectorAll("video").forEach(function (v) {
+        var src = (v.querySelector("source") || v).getAttribute("src") || "";
+        var title = src.indexOf("energy-problem") > -1 ? "The Energy Problem" : (src.indexOf("teaching") > -1 ? "Teaching clip" : src);
+        var sent = {};
+        function send(name, extra) {
+          if (typeof gtag !== "function") return;
+          var p = { video_title: title, video_provider: "self-hosted", page_path: location.pathname,
+                    video_duration: Math.round(v.duration || 0), video_current_time: Math.round(v.currentTime || 0) };
+          for (var k in extra) p[k] = extra[k];
+          gtag("event", name, p);
+        }
+        v.addEventListener("play", function () { if (!sent.start) { sent.start = 1; send("video_start", {}); } });
+        v.addEventListener("timeupdate", function () {
+          if (!v.duration) return;
+          var pct = (v.currentTime / v.duration) * 100;
+          [25, 50, 75].forEach(function (m) {
+            if (pct >= m && !sent[m]) { sent[m] = 1; send("video_progress", { video_percent: m }); }
+          });
+        });
+        v.addEventListener("ended", function () { if (!sent.done) { sent.done = 1; send("video_complete", { video_percent: 100 }); } });
+      });
+    })();
+  </script>
 </body>
 </html>
