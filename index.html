@@ -62,6 +62,11 @@
     .ww-promise { list-style: none; padding: 0; margin: 1.1rem 0 0; display: grid; gap: 0.6rem; }
     .ww-promise li { position: relative; padding-left: 1.3rem; color: #f9fafb; font-weight: 600; font-size: 1rem; }
     .ww-promise li::before { content: ""; position: absolute; left: 0; top: 0.55rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #38bdf8; }
+    .ww-punch { list-style: none; padding: 0; margin: 2rem auto 0; display: grid; gap: 1.1rem; }
+    .ww-punch li { font-size: clamp(1.05rem, 2.6vw, 1.3rem); color: #f9fafb; font-weight: 600; line-height: 1.35; }
+    .ww-punch li.dim { color: #f9fafb; font-weight: 400; font-size: clamp(0.98rem, 2.4vw, 1.1rem); }
+    .ww-punch li.hit { color: #f9fafb; font-weight: 700; margin-top: 0.6rem; }
+    .ww-punch li.hit span { color: #438afc; }
   </style>
 </head>
 
@@ -111,8 +116,14 @@
     <!-- ===== Proof (messages from men I have helped) ===== -->
     <section class="pc-section">
       <div class="pc-container">
-        <h2 class="pc-h2">Men I have helped.</h2>
-        <div class="ww-clip">
+        <p class="pc-eyebrow">Proof</p>
+        <h2 class="pc-h2">He was 0 for 5. <span class="pc-accent">Then it clicked.</span></h2>
+        <ul class="ww-punch" style="margin-top:0.5rem">
+          <li>Matches. First dates. Zero second dates in a year.</li>
+          <li class="dim">First call, we found it: no escalation. He thought he was being a gentleman. To her, the night was forgettable.</li>
+          <li class="hit">A month later: <span>second dates, consistently.</span></li>
+        </ul>
+        <div class="ww-clip" style="margin-top:2rem">
           <video controls playsinline preload="metadata" poster="/images/video/teaching-poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false">
             <source src="/images/video/teaching.mp4" type="video/mp4" />
           </video>
@@ -138,27 +149,6 @@
             <button type="button" class="pc-arrow pc-next-review" aria-label="Next message">&#8250;</button>
           </div>
         </div>
-        <div class="pc-cta" style="margin-top:2rem"><a href="#apply" class="btn btn-primary">Start the application</a></div>
-      </div>
-    </section>
-
-    <!-- ===== Guarantee ===== -->
-    <section class="pc-section">
-      <div class="pc-container">
-        <p class="pc-eyebrow">My guarantee</p>
-        <div class="ww-badge">
-          <div class="ww-seal"><div><b>90</b>DAYS</div></div>
-          <div>
-            <p>Do the work. Second dates by day 90, or I coach you free until you're there.</p>
-            <p>Show up. Do the assignments. That's the deal.</p>
-          </div>
-        </div>
-        <p class="pc-body" style="margin-top:1.8rem">I can't promise you a girlfriend. Nobody can.<br />Anyone who does is lying. Here's what I can promise.</p>
-        <ul class="ww-promise">
-          <li>You'll know exactly where you're going wrong.</li>
-          <li>How to stop it from happening.</li>
-          <li>And exactly how to escalate energy with women.</li>
-        </ul>
       </div>
     </section>
 
@@ -280,6 +270,26 @@
             Book your call
           </a>
         </div>
+      </div>
+    </section>
+
+    <!-- ===== Guarantee ===== -->
+    <section class="pc-section">
+      <div class="pc-container">
+        <p class="pc-eyebrow">My guarantee</p>
+        <div class="ww-badge">
+          <div class="ww-seal"><div><b>90</b>DAYS</div></div>
+          <div>
+            <p>Do the work. Second dates by day 90, or I coach you free until you're there.</p>
+            <p>Show up. Do the assignments. That's the deal.</p>
+          </div>
+        </div>
+        <p class="pc-body" style="margin-top:1.8rem">I can't promise you a girlfriend. Nobody can.<br />Anyone who does is lying. Here's what I can promise.</p>
+        <ul class="ww-promise">
+          <li>You'll know exactly where you're going wrong.</li>
+          <li>How to stop it from happening.</li>
+          <li>And exactly how to escalate energy with women.</li>
+        </ul>
       </div>
     </section>
 
