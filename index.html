@@ -265,10 +265,10 @@
           <p class="pc-confirm-main">
             Got it. The last step is booking your first call. Pick a time that works for you below.
           </p>
-          <a href="https://calendly.com/elvynlabs/1-1-coaching-call" class="btn btn-primary pc-confirm-btn"
-             target="_blank" rel="noopener">
-            Book your call
-          </a>
+          <div class="pc-cal" data-cal-url="https://calendly.com/elvynlabs/1-1-coaching-call"></div>
+          <p class="pc-cal-fallback">
+            Calendar not loading? <a href="https://calendly.com/elvynlabs/1-1-coaching-call" target="_blank" rel="noopener">Open it in a new tab</a>.
+          </p>
         </div>
       </div>
     </section>
@@ -425,6 +425,34 @@
       var confirmBox = document.querySelector(".pc-confirm-default");
       var confirmLater = document.querySelector(".pc-confirm-later");
       var current = 0;
+
+      // Booking happens right on the page: Calendly inline, prefilled with what they typed
+      function showCalendar() {
+        var box = confirmBox.querySelector(".pc-cal");
+        if (!box || box.firstChild) return;
+        var q = new URLSearchParams({
+          embed_domain: location.hostname || "elvynlabs.com",
+          embed_type: "Inline",
+          hide_gdpr_banner: "1",
+          hide_event_type_details: "1",
+          background_color: "0b1220",
+          text_color: "f9fafb",
+          primary_color: "38bdf8"
+        });
+        var nm = form.elements["First name"], em = form.elements["email"];
+        if (nm && nm.value.trim()) q.set("name", nm.value.trim());
+        if (em && em.value.trim()) q.set("email", em.value.trim());
+        var frame = document.createElement("iframe");
+        frame.src = box.getAttribute("data-cal-url") + "?" + q.toString();
+        frame.title = "Book your call";
+        frame.loading = "lazy";
+        box.appendChild(frame);
+      }
+      // Count a booked call in Google Analytics
+      window.addEventListener("message", function (e) {
+        if (e.origin !== "https://calendly.com" || !e.data || e.data.event !== "calendly.event_scheduled") return;
+        if (typeof gtag === "function") gtag("event", "call_booked", { source: "apply_form" });
+      });
 
       function isLast() { return current === steps.length - 1; }
 
@@ -653,6 +681,7 @@
             var budget = form.querySelector('input[name="Budget"]:checked');
             if ((start && start.value === "Just looking for now") || (budget && budget.hasAttribute("data-low"))) confirmBox = confirmLater;
             confirmBox.hidden = false;
+            if (confirmBox !== confirmLater) showCalendar();
             setProgress(steps.length, "Application sent");
             // The form may have been tall, so bring the confirmation into view
             confirmBox.focus({ preventScroll: true });
