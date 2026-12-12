@@ -1083,7 +1083,7 @@ function renderBrief() {
   box.innerHTML = `<div class="card"><div class="label">Before the call</div>
     <div class="bt">${esc(c.name || "")}${callTag(c)}</div><div class="bm">${links}</div>
     ${personBlock(c)}
-    ${wants ? `<div class="label">Wants to work on</div><div class="want">"${esc(wants)}"</div>` : `<div class="bm">No application found for ${esc(c.email || "him")}. Calendly answers and DMs only.</div>`}
+    ${wants ? `<div class="label">Wants to work on</div><div class="want">"${esc(wants)}"</div>` : c.call_type === "coaching" ? "" : `<div class="bm">No application found for ${esc(c.email || "him")}. Calendly answers and DMs only.</div>`}
     <dl>${rows.filter((r) => r[1]).map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
     ${dms.length ? `<details><summary>DMs with him (${dms.length})</summary>${dms.map((x) => `<div class="dm ${x.sender === "lead" ? "him" : ""}"><b>${x.sender === "lead" ? "Him" : "You"}:</b> ${esc(x.text)}</div>`).join("")}</details>` : ""}
     ${(c.past_calls || []).length ? `<details open><summary>Earlier calls with him</summary>${c.past_calls.map((p) => `<div class="dm">${esc(p.title)}: ${esc(String(p.body).slice(0, 220))}</div>`).join("")}</details>` : ""}
