@@ -962,7 +962,7 @@ $("saveGo").onclick = async () => {
   try {
     if (coaching) {
       await hub("/save", { slug, kind: "coaching-call", topic: "coaching", tags: ["coaching-call"],
-        title: `1:1 session${brief.session_no ? " #" + brief.session_no : ""}: ${name} (${day})`, body: callBody("coaching session", note) });
+        title: `1:1 call ${sessionNo(brief)}${included(brief.person) ? " of " + included(brief.person) : ""}: ${name} (${day})`, body: callBody("coaching session", note) });
     } else {
       await hub("/save", { slug, kind: "sales-call", topic: "sales-calls", tags: ["sales-call", outcome],
         title: `Sales call: ${name} (${day}) - ${OUTCOMES[outcome]}`, body: callBody(outcome, note) });
@@ -1112,11 +1112,13 @@ async function loadDay() {
 function pickCall(c) {
   if (phase === "live") { setStatus("You're live. Stop this call before opening another.", ""); return; }
   if (lines.length && !(brief && brief.email === c.email)) { if (!confirmClear()) { setStatus("Click his name again to clear this call and open his", ""); return; } $("newBtn").onclick(); if (lines.length) return; }
+  const switched = !brief || brief.email !== c.email || brief.start !== c.start;
   brief = c;
+  if (switched && !lines.length) { state = null; lastPitch = {}; for (const k in locked) delete locked[k]; $("pitch").innerHTML = ""; renderNotes(); renderPitch(); }
   $("prospectName").value = c.first_name || c.name || "";
   renderBrief(); renderTodayChips(); renderTranscript(); checkName(); saveSession();
-  if (c.call_type === "coaching") { setStatus(`1:1 session${c.session_no ? " #" + c.session_no : ""} with ${c.first_name || c.name}. No sales script needed.`, ""); return; }
-  if (!lines.length && getClient()) { state = null; renderNotes(); renderPitch(); analyze(true); }
+  if (c.call_type === "coaching") { const u = usage(c.person); setStatus(`1:1 call ${sessionNo(c)}${u.inc ? " of " + u.inc + " (" + u.left + " left after today)" : ""} with ${c.first_name || c.name}.`, ""); return; }
+  if (!lines.length && getClient()) analyze(true);
 }
 $("dayPrev").onclick = () => { dayOffset--; loadDay(); };
 $("dayNext").onclick = () => { dayOffset++; loadDay(); };
@@ -1124,20 +1126,32 @@ $("dayRefresh").onclick = loadDay;
 
 // ---------- People: one record per person in the hub (kind person) ----------
 const STATUSES = ["booked", "lead", "follow-up", "said yes - paying later", "client", "past client", "not now", "no", "not a fit"];
+// 1:1 call budget: 3-month 1:1 = 12 calls unless his card says otherwise (calls_included). No-shows don't count.
+function included(p) { return Number(p?.calls_included) || (/3-month|3 month/i.test(p?.program || "") ? 12 : 0); }
+const counts = (x) => x.type === "coaching" && !/no-show|cancel/i.test(x.outcome || "");
+function sessionNo(c) {
+  const p = c.person; if (!p) return c.session_no || 0;
+  return (p.calls || []).filter((x) => counts(x) && String(x.start) <= String(c.start)).length || c.session_no || 0;
+}
+function usage(p) { const used = (p?.calls || []).filter(counts).length, inc = included(p); return { used, inc, left: inc ? Math.max(0, inc - used) : null }; }
 function callTag(c) {
   if (!c.call_type) return "";
-  return c.call_type === "coaching" ? `<span class="tag coaching">1:1${c.session_no ? " #" + c.session_no : ""}</span>` : `<span class="tag sales">Sales</span>`;
+  if (c.call_type !== "coaching") return `<span class="tag sales">Sales</span>`;
+  const n = sessionNo(c), inc = included(c.person);
+  return `<span class="tag coaching">1:1${n ? " " + n + (inc ? "/" + inc : "") : ""}</span>`;
 }
 function stClass(st) { st = String(st || ""); return /client/.test(st) ? "client" : /paying/.test(st) ? "paying" : st === "booked" ? "booked" : ""; }
 const fmtDay = (iso) => new Date(iso).toLocaleDateString([], { month: "short", day: "numeric", year: "2-digit" });
 function callList(calls) {
   let n = 0;
-  return (calls || []).map((x) => `${fmtDay(x.start)} · ${x.type === "coaching" ? "1:1 #" + (++n) : "sales"}${x.outcome ? " · " + esc(x.outcome) : ""}${x.note ? " · " + esc(x.note) : ""}`).join("<br>");
+  return (calls || []).map((x) => `${fmtDay(x.start)} · ${x.type === "coaching" ? (counts(x) ? "1:1 #" + (++n) : "1:1 (not counted)") : "sales"}${x.outcome ? " · " + esc(x.outcome) : ""}${x.note ? " · " + esc(x.note) : ""}`).join("<br>");
 }
 function personBlock(c) {
   const p = c.person; if (!p) return "";
   const rows = [["Status", p.status], ["Program", p.program], ["Paid", p.paid ? "$" + Number(p.paid).toLocaleString() : ""],
-    ["Client", p.client_since ? `${p.client_since}${p.client_until ? " to " + p.client_until : ""}` : ""], ["Next step", p.next_step], ["Notes", p.notes]];
+    ["Client", p.client_since ? `${p.client_since}${p.client_until ? " to " + p.client_until : ""}` : ""],
+    ["1:1 calls", (() => { const u = usage(p); return u.inc ? `${u.used} of ${u.inc} used, ${u.left} left${c.call_type === "coaching" ? ` (this is call ${sessionNo(c)})` : ""}` : u.used ? `${u.used} so far` : ""; })()],
+    ["Next step", p.next_step], ["Notes", p.notes]];
   return `<dl>${rows.filter((r) => r[1]).map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
     ${(p.calls || []).length > 1 ? `<details><summary>All calls with him (${p.calls.length})</summary><div class="dm">${callList(p.calls)}</div></details>` : ""}`;
 }
@@ -1190,12 +1204,12 @@ function renderPeople() {
       <span><span class="pst ${stClass(r.status)}">${esc(r.status || "")}</span></span>
       <span>${esc(r.email || "")}<small>${r.ig ? "@" + esc(r.ig) : r.tiktok ? "TikTok @" + esc(r.tiktok) : esc(r.contact || "")}</small></span>
       <span>${r.paid ? "$" + Number(r.paid).toLocaleString() : ""}</span>
-      <span>${(r.calls || []).length || ""}${(r.calls || []).some((c) => c.type === "coaching") ? `<small>${r.calls.filter((c) => c.type === "coaching").length} 1:1</small>` : ""}</span></div>`).join("") +
+      <span>${(r.calls || []).length || ""}${(() => { const u = usage(r); return u.inc ? `<small>${u.used}/${u.inc} 1:1</small>` : u.used ? `<small>${u.used} 1:1</small>` : ""; })()}</span></div>`).join("") +
     (list.length ? "" : `<div class="prow">Nobody matches.</div>`);
   $("peopleList").querySelectorAll(".prow[data-slug]").forEach((el) => (el.onclick = () => editPerson(el.dataset.slug)));
 }
 const PFIELDS = [["name", "Name"], ["status", "Status"], ["email", "Email"], ["phone", "Phone"], ["ig", "Instagram handle"], ["tiktok", "TikTok handle"],
-  ["program", "Program"], ["paid", "Paid to date ($)"], ["client_since", "Client since (YYYY-MM-DD)"], ["client_until", "Client until"],
+  ["program", "Program"], ["calls_included", "1:1 calls included (3-month = 12)"], ["paid", "Paid to date ($)"], ["client_since", "Client since (YYYY-MM-DD)"], ["client_until", "Client until"],
   ["source", "Where he came from"], ["next_step", "Next step"], ["wants", "What he wants help with", 1], ["notes", "Notes", 1]];
 function showPeopleList() { $("peopleList").hidden = false; $("peopleBar").hidden = false; $("personEdit").hidden = true; $("personBack").hidden = true; $("personSave").hidden = true; }
 function editPerson(slug) {
@@ -1209,7 +1223,7 @@ function editPerson(slug) {
 }
 $("personSave").onclick = async () => {
   const r = { ...editing.rec };
-  $("personForm").querySelectorAll("[data-k]").forEach((el) => { const v = el.value.trim(); if (v) r[el.dataset.k] = el.dataset.k === "paid" ? Number(v.replace(/[^\d.]/g, "")) || v : el.dataset.k === "email" ? v.toLowerCase() : el.dataset.k === "ig" || el.dataset.k === "tiktok" ? v.replace(/^@/, "").toLowerCase() : v; else delete r[el.dataset.k]; });
+  $("personForm").querySelectorAll("[data-k]").forEach((el) => { const v = el.value.trim(); if (v) r[el.dataset.k] = el.dataset.k === "paid" || el.dataset.k === "calls_included" ? Number(v.replace(/[^\d.]/g, "")) || v : el.dataset.k === "email" ? v.toLowerCase() : el.dataset.k === "ig" || el.dataset.k === "tiktok" ? v.replace(/^@/, "").toLowerCase() : v; else delete r[el.dataset.k]; });
   if (!r.name) { $("peopleErr").textContent = "Give him a name."; return; }
   const slug = editing.slug || "person-" + (r.email || (r.ig ? "ig-" + r.ig : r.tiktok ? "tt-" + r.tiktok : "n-" + r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")));
   $("peopleErr").textContent = "Saving...";
