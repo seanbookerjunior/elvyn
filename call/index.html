@@ -153,6 +153,8 @@
     <option value="deepgram">Google Meet tab + my mic (best: knows who is talking)</option>
     <option value="browser">Laptop mic only, free (no Deepgram key, can't tell who is talking)</option>
   </select>
+  <label>Record video of the call (saved to Downloads when you press Stop)</label>
+  <select id="recordVideo"><option value="on">Yes, record video</option><option value="off">No, text only</option></select>
   <label>Hub key (saves calls to your hub and loads your playbook)</label>
   <input id="hubKey" type="password" placeholder="From ~/Desktop/elvyn-hub/.hub-key" autocomplete="off">
   <label>Price line (said at the end of the pitch)</label>
@@ -219,6 +221,7 @@ let rev = 0, lastFinalAt = 0;      // rev bumps on every new piece of speech
 let closeMode = false, closeStartLine = 0, closeRev = 0, closeInFlight = false, closeRerun = false, closeState = null;
 let startedAt = 0, timerInt = null, loopInt = null;
 let capture = { streams: [], sockets: [], recorders: [], keepalives: [], recog: null, running: false };
+let video = null; // { rec, chunks, mime, ctx, name }
 
 // ---------- Program + voice (from Sean's hub: 3-month 1:1 mentorship) ----------
 const SYSTEM = `You are the live sales-call assistant for Sean, a dating coach (ELVYN). Sean is on a camera-on Google Meet sales call with a guy who wants help with dating. You read the call transcript as it happens and do two jobs:
@@ -558,7 +561,7 @@ async function openDeepgram(stream, who) {
 async function startDeepgram() {
   if (!LS.get("dgKey")) throw new Error("Add your Deepgram key in Settings (or switch to 'Laptop mic only').");
   setStatus("Pick the Google Meet tab and tick 'Also share tab audio'", "think");
-  const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false }, systemAudio: "include", selfBrowserSurface: "exclude", preferCurrentTab: false });
+  const disp = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 24 } }, audio: { echoCancellation: false, noiseSuppression: false }, systemAudio: "include", selfBrowserSurface: "exclude", preferCurrentTab: false });
   capture.streams.push(disp);
   if (!disp.getAudioTracks().length) {
     disp.getTracks().forEach((t) => t.stop());
@@ -570,6 +573,7 @@ async function startDeepgram() {
   await openDeepgram(disp, "him");
   await openDeepgram(mic, "you");
   $("sources").textContent = "His audio: Meet tab · Your audio: mic";
+  if (LS.get("recordVideo", "on") === "on") startVideo(disp, mic);
 }
 
 // ---------- Listening: free browser mic (no speaker labels) ----------
@@ -608,10 +612,46 @@ async function startListening() {
   }
 }
 
+// ---------- Video: record the Meet tab (picture + both voices), saved to Downloads at Stop ----------
+function startVideo(disp, mic) {
+  try {
+    const ctx = new AudioContext(), dest = ctx.createMediaStreamDestination();
+    ctx.createMediaStreamSource(new MediaStream(disp.getAudioTracks())).connect(dest);
+    ctx.createMediaStreamSource(new MediaStream(mic.getAudioTracks())).connect(dest);
+    const stream = new MediaStream([...disp.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const mime = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,opus", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
+      .find((m) => MediaRecorder.isTypeSupported(m)) || "";
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 });
+    const v = { rec, chunks: [], mime: rec.mimeType || mime, ctx, name: $("prospectName").value || "prospect", started: Date.now() };
+    rec.ondataavailable = (e) => { if (e.data.size) v.chunks.push(e.data); };
+    video = v;
+    rec.start(5000);
+    $("sources").textContent += " · \u25CF Recording video";
+  } catch (e) { console.error(e); $("sources").textContent += " · Video recording unavailable"; }
+}
+function finishVideo() {
+  if (!video) return;
+  const v = video; video = null;
+  v.rec.onstop = () => {
+    const ext = v.mime.includes("mp4") ? "mp4" : "webm";
+    const blob = new Blob(v.chunks, { type: v.mime.split(";")[0] || "video/webm" });
+    const day = new Date(v.started).toISOString().slice(0, 10);
+    const who = ($("prospectName").value || v.name).replace(/[^\w .-]+/g, "").trim() || "prospect";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `ELVYN call - ${who} - ${day}.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    try { v.ctx.close(); } catch {}
+    setStatus(`Video saved to Downloads (${Math.round(blob.size / 1e6)} MB). Click Save call to log how it ended.`, "");
+  };
+  try { v.rec.stop(); } catch { v.rec.onstop(); }
+}
+
 function stopListening(silent = false) {
   capture.running = false;
   capture.recorders.forEach((r) => { try { r.stop(); } catch {} });
   capture.sockets.forEach((s) => { try { s.send(JSON.stringify({ type: "CloseStream" })); s.close(); } catch {} });
+  finishVideo();
   capture.streams.forEach((st) => st.getTracks().forEach((t) => t.stop()));
   capture.keepalives.forEach(clearInterval);
   if (capture.recog) { try { capture.recog.stop(); } catch {} }
@@ -634,7 +674,7 @@ function loadSession() {
 // ---------- Buttons ----------
 function openSettings() {
   $("dgKey").value = LS.get("dgKey"); $("anKey").value = LS.get("anKey");
-  $("mode").value = LS.get("mode") || "deepgram"; $("hubKey").value = LS.get("hubKey"); $("priceLine").value = LS.get("price") || DEFAULT_PRICE;
+  $("mode").value = LS.get("mode") || "deepgram"; $("hubKey").value = LS.get("hubKey"); $("recordVideo").value = LS.get("recordVideo", "on"); $("priceLine").value = LS.get("price") || DEFAULT_PRICE;
   if (!$("settings").open) $("settings").showModal();
 }
 $("settingsBtn").onclick = openSettings;
@@ -642,7 +682,7 @@ $("settingsCancel").onclick = () => $("settings").close();
 $("settingsSave").onclick = () => {
   LS.set("dgKey", $("dgKey").value.trim()); LS.set("anKey", $("anKey").value.trim());
   LS.set("mode", $("mode").value); LS.set("price", $("priceLine").value.trim() || DEFAULT_PRICE);
-  LS.set("hubKey", $("hubKey").value.trim()); loadPlaybook();
+  LS.set("hubKey", $("hubKey").value.trim()); LS.set("recordVideo", $("recordVideo").value); loadPlaybook();
   $("settings").close(); renderPitch(); setStatus("Saved", "");
 };
 $("startBtn").onclick = () => (capture.running ? stopListening() : startListening());
@@ -820,6 +860,8 @@ $("pastClose").onclick = () => $("past").close();
 $("pbView").onclick = () => { $("pbText").textContent = playbook || "No playbook yet. Save a call to start one."; $("pbDialog").showModal(); };
 $("pbClose").onclick = () => $("pbDialog").close();
 $("pbRebuild").onclick = async () => { $("pbText").textContent = "Relearning..."; try { await rebuildPlaybook(); $("pbText").textContent = playbook; } catch (e) { $("pbText").textContent = e.message; } };
+
+window.addEventListener("beforeunload", (e) => { if (video || capture.running) { e.preventDefault(); e.returnValue = ""; } });
 
 // ---------- Boot ----------
 loadSession();
