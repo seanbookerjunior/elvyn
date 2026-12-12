@@ -171,21 +171,21 @@
           <input type="checkbox" name="botcheck" class="pc-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
           <fieldset class="pc-step" data-required>
-            <p class="pc-step-count">1 / 7</p>
+            <p class="pc-step-count">1 / 8</p>
             <label class="pc-q" for="q-first-name">First name<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="text" id="q-first-name" name="First name" class="pc-input" autocomplete="given-name" aria-describedby="q-first-name-err" />
             <p class="pc-field-error" id="q-first-name-err" hidden></p>
           </fieldset>
 
           <fieldset class="pc-step" hidden data-required>
-            <p class="pc-step-count">2 / 7</p>
+            <p class="pc-step-count">2 / 8</p>
             <label class="pc-q" for="q-age">Age<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="number" id="q-age" name="Age" class="pc-input pc-input-short" inputmode="numeric" min="18" max="99" step="1" aria-describedby="q-age-err" />
             <p class="pc-field-error" id="q-age-err" hidden></p>
           </fieldset>
 
           <fieldset class="pc-step" hidden data-required>
-            <p class="pc-step-count">3 / 7</p>
+            <p class="pc-step-count">3 / 8</p>
             <label class="pc-q" for="q-instagram">Instagram handle<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="text" id="q-instagram" name="Instagram" class="pc-input" placeholder="@yourhandle"
                    autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="q-instagram-err" />
@@ -199,7 +199,7 @@
           </fieldset>
 
           <fieldset class="pc-step" hidden data-required>
-            <p class="pc-step-count">4 / 7</p>
+            <p class="pc-step-count">4 / 8</p>
             <label class="pc-q" for="q-email">Email<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="email" id="q-email" name="email" class="pc-input" autocomplete="email" inputmode="email"
                    autocapitalize="off" spellcheck="false" aria-describedby="q-email-err" />
@@ -214,14 +214,26 @@
           </fieldset>
 
           <fieldset class="pc-step" hidden data-required>
-            <p class="pc-step-count">5 / 7</p>
+            <p class="pc-step-count">5 / 8</p>
             <label class="pc-q" for="q-problem">What's the one thing you want fixed with women right now? Be specific.<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <textarea id="q-problem" name="What they want fixed" class="pc-input" rows="4" aria-describedby="q-problem-err"></textarea>
             <p class="pc-field-error" id="q-problem-err" hidden></p>
           </fieldset>
 
+          <fieldset class="pc-step" hidden data-required aria-describedby="q-work-err">
+            <legend class="pc-q"><span class="pc-step-count">6 / 8</span>What do you do for work right now?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
+            <div class="pc-choices">
+              <label class="pc-choice"><input type="radio" name="Work" value="Full-time job" /> Full-time job</label>
+              <label class="pc-choice"><input type="radio" name="Work" value="Own business / self-employed" /> Own business / self-employed</label>
+              <label class="pc-choice"><input type="radio" name="Work" value="Part-time" /> Part-time</label>
+              <label class="pc-choice"><input type="radio" name="Work" value="Student" /> Student</label>
+              <label class="pc-choice"><input type="radio" name="Work" value="Not working right now" data-low /> Not working right now</label>
+            </div>
+            <p class="pc-field-error" id="q-work-err" hidden></p>
+          </fieldset>
+
           <fieldset class="pc-step" hidden data-required aria-describedby="q-ready-err">
-            <legend class="pc-q"><span class="pc-step-count">6 / 7</span>If it's a fit, how soon are you ready to commit?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
+            <legend class="pc-q"><span class="pc-step-count">7 / 8</span>If it's a fit, how soon are you ready to commit?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
             <div class="pc-choices">
               <label class="pc-choice"><input type="radio" name="How soon they can commit" value="This week" /> This week</label>
               <label class="pc-choice"><input type="radio" name="How soon they can commit" value="In the next 2-4 weeks" /> In the next 2-4 weeks</label>
@@ -231,7 +243,7 @@
           </fieldset>
 
           <fieldset class="pc-step" hidden data-required aria-describedby="q-budget-err">
-            <legend class="pc-q"><span class="pc-step-count">7 / 7</span>The program's an investment of a few thousand. If we're a fit, are you in a position to invest in yourself right now?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
+            <legend class="pc-q"><span class="pc-step-count">8 / 8</span>The program's an investment of a few thousand. If we're a fit, are you in a position to invest in yourself right now?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
             <div class="pc-choices">
               <label class="pc-choice"><input type="radio" name="Budget" value="Yes, I'm ready" /> Yes, I'm ready</label>
               <label class="pc-choice"><input type="radio" name="Budget" value="Not right now" data-low /> Not right now</label>
@@ -682,7 +694,8 @@
             // "Not right now" (and "just looking") get the free community instead of booking
             var start = form.querySelector('input[name="How soon they can commit"]:checked');
             var budget = form.querySelector('input[name="Budget"]:checked');
-            if ((start && start.value === "Just looking for now") || (budget && budget.hasAttribute("data-low"))) confirmBox = confirmLater;
+            var work = form.querySelector('input[name="Work"]:checked');
+            if ((start && start.value === "Just looking for now") || (budget && budget.hasAttribute("data-low")) || (work && work.hasAttribute("data-low"))) confirmBox = confirmLater;
             confirmBox.hidden = false;
             if (confirmBox !== confirmLater) showCalendar();
             setProgress(steps.length, "Application sent");
