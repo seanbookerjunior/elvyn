@@ -229,6 +229,7 @@
     <option value="follow-up">Follow-up set, undecided</option>
     <option value="not-now">Not now (timing / money)</option>
     <option value="no">No</option>
+    <option value="no-show">No-show</option>
   </select>
   <label>Anything worth remembering? (optional: what landed, what fell flat)</label>
   <textarea id="saveNote" style="min-height:90px" placeholder="The month 2 line got him nodding. The money question came too early."></textarea>
@@ -923,7 +924,7 @@ async function loadPlaybook() {
   } catch (e) { $("pbBadge").textContent = "Playbook offline"; console.error(e); }
 }
 
-const OUTCOMES = { "paid": "Paid on the call", "yes-later": "Said yes, paying later", "follow-up": "Follow-up set, undecided", "not-now": "Not now", "no": "No" };
+const OUTCOMES = { "paid": "Paid on the call", "yes-later": "Said yes, paying later", "follow-up": "Follow-up set, undecided", "not-now": "Not now", "no": "No", "no-show": "No-show" };
 function callBody(outcome, note) {
   const s = state || {}, mins = startedAt ? Math.round((Date.now() - startedAt) / 60000) : "";
   return [
