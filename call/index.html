@@ -45,6 +45,7 @@
   .card.empty .val { color: #5b6270; }
   .card ul { margin: 2px 0 0; padding-left: 18px; }
   .card li { margin: 3px 0; }
+  .ctxcard { border-color: #2c4a6b; background: #121a24; } .ctxcard .label { color: var(--him); }
   .asknext { border-color: #4a3f22; background: #1d1a12; }
   .asknext .label { color: var(--accent); }
   .obj { border-color: #5a2a25; }
@@ -161,6 +162,7 @@
   <button id="pasteBtn" title="Paste a transcript (Fathom, notes) instead of listening">Paste transcript</button>
   <button id="saveBtn" title="Save this call and its outcome to your hub, then update the playbook">Save call</button>
   <button id="pastBtn" title="Past calls: update outcomes (e.g. he paid later)">Past calls</button>
+  <button id="ctxBtn" title="Tell it things about this guy or this call (e.g. he may not afford it). It adds questions and shapes the script.">Context</button>
   <button id="linksBtn" title="Payment, booking and community links, ready to copy">Links</button>
   <button id="peopleBtn" title="Everyone: leads, clients, emails, payments and every call">People</button>
   <span id="pbBadge" class="status" title="Your playbook, learned from past calls"></span>
@@ -256,6 +258,14 @@
   <div class="row"><button id="personBack" hidden>Back to list</button><button id="personSave" class="primary" hidden>Save</button><button id="peopleClose">Close</button></div>
 </dialog>
 
+<dialog id="ctxDlg">
+  <h3>Context for this call</h3>
+  <p class="help">Type anything the script should know: what you suspect, what you want to qualify, rules for this call. It adds questions and shapes the pitch. You can change it mid-call.</p>
+  <textarea id="ctxText" style="min-height:200px" placeholder="He's 23 and may not be able to afford $3,000. No payment plans. Ask what he does for work early, then say plainly this program isn't cheap and make sure he knows that."></textarea>
+  <p class="err" id="ctxErr"></p>
+  <div class="row"><button id="ctxClear">Clear</button><button id="ctxCancel">Cancel</button><button id="ctxSave" class="primary">Save and add questions</button></div>
+</dialog>
+
 <dialog id="linksDlg">
   <h3>Links</h3>
   <p class="help">Click Copy and paste it in the Meet chat or WhatsApp.</p>
@@ -343,6 +353,8 @@ The transcript labels SEAN for Sean and HIM for the prospect. If labelled CALL, 
 If a field in "Sean's locked lines" is given, keep it exactly; don't rewrite that beat.
 Sean's call process: Diagnose (dig into where it dies) -> Draw (he sketches where the guy is vs where he wants to be) -> Show (the program, as outcomes) -> Clear price -> Silence.`;
 let playbook = "";   // learned from Sean's saved calls (hub note slug sales-call-playbook)
+let ctxNote = "";   // Sean's own notes for this call (Context button)
+const withContext = (sys) => ctxNote ? `${sys}\n\nSEAN'S CONTEXT FOR THIS CALL. These are Sean's own notes and rules for this call. Follow them; they override the defaults above (including the question budget). Turn them into specific questions: put the 1-3 best questions this context calls for FIRST in ask_next (in Sean's voice, ready to say), and shape the pitch and objection answers around it. Never invent facts from it.\n${ctxNote}` : sys;
 const withPlaybook = (sys) => playbook ? `${sys}\n\nSEAN'S PLAYBOOK, learned from his own past calls. Where it differs from the defaults above, the playbook wins:\n${playbook}` : sys;
 
 const S = (desc) => ({ type: "string", description: desc });
@@ -393,6 +405,7 @@ function card(label, body, cls = "") {
 function renderNotes() {
   const s = state || {};
   let h = "";
+  if (ctxNote) h += card("Your context", ctxNote, "ctxcard");
   if (s.ask_next?.length) h += card("Ask next", s.ask_next, "asknext");
   else if (state && questionCount() >= 8) h += card("Ask next", "You have enough. Go to the Draw.", "asknext");
   if (s.snapshot) h += card("Who he is", s.snapshot);
@@ -507,7 +520,7 @@ function getClient() {
 
 async function analyze(force = false) {
   if (inFlight) { rerun = true; return; }
-  if (!lines.length && !brief) return;
+  if (!lines.length && !brief && !ctxNote) return;
   if (!force && rev === lastAnalyzedCount) return;
   const c = getClient();
   if (!c) { setStatus("Add your Anthropic key in Settings", ""); openSettings(); return; }
@@ -516,13 +529,13 @@ async function analyze(force = false) {
   const wasLive = capture.running;
   setStatus(wasLive ? "Listening · updating script..." : "Writing script...", "think");
   const lockedTxt = Object.keys(locked).length ? Object.entries(locked).map(([k, v]) => `${k}: ${v}`).join("\n") : "(none)";
-  const userMsg = lines.length ? transcriptBlocks() : [{ type: "text", text: "The call hasn't started. Sean is prepping from the brief (his application, Calendly answers and DMs). Fill in only what the brief already tells you (his_words may quote what he wrote; empty if he didn't write it), set ask_next to the 3-4 best opening questions that dig into what he wrote, and draft the pitch from it. Leave objections and objection_responses empty unless the brief shows one." }];
+  const userMsg = lines.length ? transcriptBlocks() : [{ type: "text", text: "The call hasn't started. Sean is prepping from the brief (his application, Calendly answers and DMs) and his own context notes, if any. Fill in only what the brief already tells you (his_words may quote what he wrote; empty if he didn't write it), set ask_next to the 3-4 best opening questions that dig into what he wrote, and draft the pitch from it. Leave objections and objection_responses empty unless the brief shows one." }];
   userMsg.push({ type: "text", text: `\n\nQuestions Sean has asked so far: ${questionCount()}\nHis name (if Sean typed it): ${$("prospectName").value || "(unknown)"}\n\nSean's locked lines:\n${lockedTxt}` });
   const req = {
     model: "claude-opus-5-5",
     max_tokens: 16000,
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-    system: withBrief(withPlaybook(SYSTEM)),
+    system: withContext(withBrief(withPlaybook(SYSTEM))),
     messages: [{ role: "user", content: userMsg }],
   };
   try {
@@ -591,7 +604,7 @@ async function checkClose() {
     const msg = await c.messages.create({
       model: "claude-opus-5-5", max_tokens: 4000,
       output_config: { effort: "low", format: { type: "json_schema", schema: CLOSE_SCHEMA } },
-      system: withBrief(withPlaybook(CLOSE_SYSTEM)),
+      system: withContext(withBrief(withPlaybook(CLOSE_SYSTEM))),
       messages: [{ role: "user", content: `What he told Sean earlier:\n${ctx || "(not much yet)"}\n\nRight before the price:\n${before}\n\nSince Sean said the price:\n${after}` }],
     });
     if (msg.stop_reason === "refusal") throw new Error("declined");
@@ -847,11 +860,11 @@ function stopListening(silent = false) {
 }
 
 // ---------- Session save/restore (survives a refresh) ----------
-function saveSession() { LS.set("session", JSON.stringify({ lines, state, locked, name: $("prospectName").value, startedAt, brief })); }
+function saveSession() { LS.set("session", JSON.stringify({ lines, state, locked, name: $("prospectName").value, startedAt, brief, ctxNote })); }
 function loadSession() {
   try {
     const s = JSON.parse(LS.get("session") || "null"); if (!s) return;
-    lines = s.lines || []; state = s.state; Object.assign(locked, s.locked || {}); $("prospectName").value = s.name || ""; startedAt = s.startedAt || 0; brief = s.brief || null;
+    lines = s.lines || []; state = s.state; Object.assign(locked, s.locked || {}); $("prospectName").value = s.name || ""; startedAt = s.startedAt || 0; brief = s.brief || null; ctxNote = s.ctxNote || "";
     rev = lines.length; lastAnalyzedCount = rev;
   } catch {}
 }
@@ -910,7 +923,7 @@ $("newBtn").onclick = () => {
   lines = []; state = null; interim = { you: "", him: "", call: "" }; lastPitch = {};
   for (const k in locked) delete locked[k];
   shown = { ask: new Set(), resp: {}, close: [] }; LS.set("savedSlug", ""); $("saveNote").value = "";
-  lastAnalyzedCount = 0; rev = 0; startedAt = 0; setTimeout(renderQCount); if (closeMode) setCloseMode(false); $("timer").textContent = ""; $("prospectName").value = ""; brief = null; renderBrief(); renderTodayChips();
+  lastAnalyzedCount = 0; rev = 0; startedAt = 0; setTimeout(renderQCount); if (closeMode) setCloseMode(false); $("timer").textContent = ""; $("prospectName").value = ""; brief = null; ctxNote = ""; renderBrief(); renderTodayChips();
   $("pitch").innerHTML = ""; LS.set("session", "");
   renderNotes(); renderPitch(); renderTranscript(); setStatus("Ready for the next call", "");
 };
@@ -949,6 +962,7 @@ function callBody(outcome, note) {
     `OUTCOME: ${outcome}`,
     `DATE: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`,
     mins !== "" ? `LENGTH: ${mins} min` : "",
+    ctxNote ? `SEAN'S CONTEXT FOR THIS CALL: ${ctxNote}` : "",
     brief?.email ? `EMAIL: ${brief.email}` : "", brief?.ig ? `IG: ${brief.ig}` : "",
     brief ? `\n--- BEFORE THE CALL (application, Calendly, DMs) ---\n${briefText(brief)}` : "",
     note ? `SEAN'S NOTE: ${note}` : "",
@@ -1132,6 +1146,7 @@ function pickCall(c) {
   if (lines.length && !(brief && brief.email === c.email)) { if (!confirmClear()) { setStatus("Click his name again to clear this call and open his", ""); return; } $("newBtn").onclick(); if (lines.length) return; }
   const switched = !brief || brief.email !== c.email || brief.start !== c.start;
   brief = c;
+  if (switched) ctxNote = c.person?.context || "";
   if (switched && !lines.length) { state = null; lastPitch = {}; for (const k in locked) delete locked[k]; $("pitch").innerHTML = ""; renderNotes(); renderPitch(); }
   $("prospectName").value = c.first_name || c.name || "";
   renderBrief(); renderTodayChips(); renderTranscript(); checkName(); saveSession();
@@ -1257,6 +1272,23 @@ $("peopleClose").onclick = () => $("peopleDlg").close();
 $("personBack").onclick = () => { $("peopleErr").textContent = ""; showPeopleList(); };
 $("personAdd").onclick = () => editPerson(null);
 $("peopleSearch").oninput = renderPeople; $("peopleFilter").onchange = renderPeople;
+
+// ---------- Context: Sean's notes for this call; saved on his card so the next call remembers ----------
+$("ctxBtn").onclick = () => { $("ctxText").value = ctxNote; $("ctxErr").textContent = ""; $("ctxDlg").showModal(); $("ctxText").focus(); };
+$("ctxCancel").onclick = () => $("ctxDlg").close();
+$("ctxClear").onclick = () => { $("ctxText").value = ""; };
+$("ctxSave").onclick = async () => {
+  ctxNote = $("ctxText").value.trim();
+  $("ctxDlg").close(); saveSession(); renderNotes();
+  if (getClient()) { setStatus("Adding questions from your context...", "think"); analyze(true); }
+  else { setStatus("Context saved. Add your Anthropic key in Settings to use it.", ""); }
+  if (brief?.person_slug && LS.get("hubKey")) {
+    try {
+      const rec = (await getPerson(brief.person_slug)) || brief.person || {};
+      if ((rec.context || "") !== ctxNote) { if (ctxNote) rec.context = ctxNote; else delete rec.context; await savePerson(brief.person_slug, rec); brief.person = rec; saveSession(); }
+    } catch (e) { console.error(e); }
+  }
+};
 
 // ---------- Links (hub note sean-links, a JSON list of {group, label, url}; these are the fallback) ----------
 const DEFAULT_LINKS = [
