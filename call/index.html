@@ -23,6 +23,9 @@
     border-radius: 8px; padding: 8px 10px; width: 100%; }
   header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line);
     position: sticky; top: 0; background: var(--bg); z-index: 5; }
+  header { flex-wrap: wrap; row-gap: 6px; }
+  header button { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+  header .status { white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
   header .brand { font-weight: 750; letter-spacing: .06em; margin-right: 6px; }
   header .name { width: 180px; }
   header .spacer { flex: 1; }
@@ -89,6 +92,8 @@
   dialog label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
   dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
   dialog textarea { min-height: 220px; }
+  .pc { display: grid; grid-template-columns: 1fr 190px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .pc small { color: var(--muted); display: block; }
   .err { color: var(--warn); font-size: 13px; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
 </style>
@@ -100,10 +105,14 @@
   <button id="startBtn" class="primary">Start listening</button>
   <span class="status"><span id="dot" class="dot"></span><span id="statusText">Not listening</span></span>
   <span id="timer" class="timer"></span>
+  <span id="qCount" class="timer" style="min-width:auto"></span>
   <span class="spacer"></span>
   <button id="priceBtn" class="primary" title="Click right after you say the price. It watches his reaction and tells you what to say.">Price said</button>
   <button id="updateBtn" title="Re-read the call and rewrite the script now">Update now</button>
   <button id="pasteBtn" title="Paste a transcript (Fathom, notes) instead of listening">Paste transcript</button>
+  <button id="saveBtn" title="Save this call and its outcome to your hub, then update the playbook">Save call</button>
+  <button id="pastBtn" title="Past calls: update outcomes (e.g. he paid later)">Past calls</button>
+  <span id="pbBadge" class="status" title="Your playbook, learned from past calls"></span>
   <button id="copyBtn" title="Copy his notes and the transcript">Copy recap</button>
   <button id="newBtn" title="Clear everything for the next call">New call</button>
   <button id="settingsBtn">Settings</button>
@@ -144,9 +153,43 @@
     <option value="deepgram">Google Meet tab + my mic (best: knows who is talking)</option>
     <option value="browser">Laptop mic only, free (no Deepgram key, can't tell who is talking)</option>
   </select>
+  <label>Hub key (saves calls to your hub and loads your playbook)</label>
+  <input id="hubKey" type="password" placeholder="From ~/Desktop/elvyn-hub/.hub-key" autocomplete="off">
   <label>Price line (said at the end of the pitch)</label>
   <input id="priceLine" placeholder="It's $3,000 for the three months, paid upfront.">
   <div class="row"><button id="settingsCancel">Close</button><button id="settingsSave" class="primary">Save</button></div>
+</dialog>
+
+<dialog id="save">
+  <h3>Save this call</h3>
+  <p class="help">Goes to your hub. Every saved call teaches the playbook which questions, pitch lines and answers actually close.</p>
+  <label>How did it end?</label>
+  <select id="outcome">
+    <option value="paid">Paid on the call</option>
+    <option value="yes-later">Said yes, paying later</option>
+    <option value="follow-up">Follow-up set, undecided</option>
+    <option value="not-now">Not now (timing / money)</option>
+    <option value="no">No</option>
+  </select>
+  <label>Anything worth remembering? (optional: what landed, what fell flat)</label>
+  <textarea id="saveNote" style="min-height:90px" placeholder="The month 2 line got him nodding. The money question came too early."></textarea>
+  <p class="err" id="saveErr"></p>
+  <div class="row"><button id="saveCancel">Cancel</button><button id="saveGo" class="primary">Save and update playbook</button></div>
+</dialog>
+
+<dialog id="past">
+  <h3>Past calls</h3>
+  <p class="help">Change an outcome when it changes (he paid a week later, he ghosted). The playbook relearns from it.</p>
+  <div id="pastList">Loading...</div>
+  <p class="err" id="pastErr"></p>
+  <div class="row"><button id="pbView">View playbook</button><button id="pastClose" class="primary">Close</button></div>
+</dialog>
+
+<dialog id="pbDialog">
+  <h3>Your playbook</h3>
+  <p class="help">Learned from your saved calls. Every update uses it.</p>
+  <div id="pbText" style="white-space:pre-wrap;max-height:60vh;overflow:auto;font-size:14px"></div>
+  <div class="row"><button id="pbRebuild">Relearn from all calls now</button><button id="pbClose" class="primary">Close</button></div>
 </dialog>
 
 <dialog id="paste">
@@ -198,12 +241,16 @@ PITCH STRUCTURE (each beat is 1-4 short spoken sentences):
 - close: tie back to his pain. "Imagine three months from now. Instead of ___, you're ___. That's what this is."
 Rules for the pitch: outcomes, not a feature list. Never say "you get a weekly call"; say what changes for him ("every week we fix what happened on your last date"). Use his names, places, apps and stories. Sean's voice: casual, direct, peer to peer, confident, plain words, short sentences, no hype words, no emojis, no em dashes. Never use "big brother" framing (many clients are older than Sean). Don't invent facts he hasn't said; if something is unknown, write the beat with a natural general line instead of brackets. Early in the call, still write a usable draft and improve it as he talks.
 
-ASK NEXT: list up to 3 short questions Sean should still ask to make the pitch land (things missing: his goal in his own words, the last date that died and where, why now / what it costs him emotionally, timeline to start, what he's tried, decision-maker / money). Write them as Sean would say them. Empty list once you have enough.
+QUESTION BUDGET: Sean asks 10-13 really good, insightful questions per call, not 20. Every suggestion must earn its place: pick the single highest-value gap, never filler or small talk. "Questions Sean has asked so far" is given with the transcript. Under 10: suggest at most 2. At 10 or more: suggest at most 1, and only if something essential for the pitch is still missing (his goal in his words, where it dies, why it matters). Once you have goal, pain, a story where it dies and why it matters, return an empty list so Sean moves to the Draw.
+ASK NEXT: list the short questions Sean should still ask to make the pitch land (things missing: his goal in his own words, the last date that died and where, why now / what it costs him emotionally, timeline to start, what he's tried, decision-maker / money). Write them as Sean would say them. Empty list once you have enough.
 
 OBJECTION RESPONSES: for each objection or hesitation he has raised (price, timing, "need to think", "can I do it myself", trust), give Sean one short, calm response in his voice that ties back to what the guy said. Sean never drops the price.
 
 The transcript labels SEAN for Sean and HIM for the prospect. If labelled CALL, speakers are mixed; work out who is who from context. Transcripts come from speech recognition and contain errors; read through them.
-If a field in "Sean's locked lines" is given, keep it exactly; don't rewrite that beat.`;
+If a field in "Sean's locked lines" is given, keep it exactly; don't rewrite that beat.
+Sean's call process: Diagnose (dig into where it dies) -> Draw (he sketches where the guy is vs where he wants to be) -> Show (the program, as outcomes) -> Clear price -> Silence.`;
+let playbook = "";   // learned from Sean's saved calls (hub note slug sales-call-playbook)
+const withPlaybook = (sys) => playbook ? `${sys}\n\nSEAN'S PLAYBOOK, learned from his own past calls. Where it differs from the defaults above, the playbook wins:\n${playbook}` : sys;
 
 const S = (desc) => ({ type: "string", description: desc });
 const SCHEMA = {
@@ -254,6 +301,7 @@ function renderNotes() {
   const s = state || {};
   let h = "";
   if (s.ask_next?.length) h += card("Ask next", s.ask_next, "asknext");
+  else if (state && questionCount() >= 8) h += card("Ask next", "You have enough. Go to the Draw.", "asknext");
   if (s.snapshot) h += card("Who he is", s.snapshot);
   h += card("His goal", s.goal);
   h += card("His pain", s.pain);
@@ -324,7 +372,7 @@ function addFinal(who, text) {
   else lines.push({ who, text, t: Date.now() });
   interim[who] = "";
   rev++; lastFinalAt = Date.now();
-  renderTranscript();
+  renderTranscript(); renderQCount();
   if (closeMode && who !== "you") setTimeout(checkClose, 900);
 }
 
@@ -335,6 +383,15 @@ function transcriptText() {
 const lineText = (l) => `${l.who === "you" ? "SEAN" : l.who === "him" ? "HIM" : "CALL"}: ${l.text}`;
 // Transcript split into fixed 25-line chunks. Finished chunks never change, so Claude can cache
 // them between updates (faster and cheaper); only the newest lines are re-read each time.
+function questionCount() {
+  return lines.filter((l) => l.who === "you").reduce((n, l) => n + (l.text.match(/\?/g) || []).length, 0);
+}
+function renderQCount() {
+  const n = questionCount(), el = $("qCount");
+  el.textContent = `Questions ${n} / 13`;
+  el.style.color = n >= 13 ? "var(--warn)" : n >= 10 ? "var(--accent)" : "";
+  el.title = n >= 10 ? "You're in the 10-13 zone. Get to the Draw." : "Aim for 10-13 good questions";
+}
 function transcriptBlocks() {
   const CH = 25, blocks = [{ type: "text", text: "Call transcript so far:" }];
   const settled = Math.max(0, lines.length - 2); // the last line may still grow
@@ -367,12 +424,12 @@ async function analyze(force = false) {
   setStatus(wasLive ? "Listening · updating script..." : "Writing script...", "think");
   const lockedTxt = Object.keys(locked).length ? Object.entries(locked).map(([k, v]) => `${k}: ${v}`).join("\n") : "(none)";
   const userMsg = transcriptBlocks();
-  userMsg.push({ type: "text", text: `\n\nHis name (if Sean typed it): ${$("prospectName").value || "(unknown)"}\n\nSean's locked lines:\n${lockedTxt}` });
+  userMsg.push({ type: "text", text: `\n\nQuestions Sean has asked so far: ${questionCount()}\nHis name (if Sean typed it): ${$("prospectName").value || "(unknown)"}\n\nSean's locked lines:\n${lockedTxt}` });
   const req = {
     model: "claude-opus-5-5",
     max_tokens: 16000,
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-    system: SYSTEM,
+    system: withPlaybook(SYSTEM),
     messages: [{ role: "user", content: userMsg }],
   };
   try {
@@ -386,11 +443,13 @@ async function analyze(force = false) {
     if (msg.stop_reason === "refusal") throw new Error("Claude declined this update. Try Update now.");
     const txt = msg.content.find((b) => b.type === "text")?.text || "";
     state = JSON.parse(txt);
+    (state.ask_next || []).forEach((q) => shown.ask.add(q));
+    (state.objection_responses || []).forEach((o) => (shown.resp[o.objection] = o.response));
     if (state.name && !$("prospectName").value) $("prospectName").value = state.name;
     lastAnalyzedCount = count; lastAnalyzedAt = Date.now();
     renderNotes(); renderPitch(); renderTranscript();
     saveSession();
-    setStatus(capture.running ? "Listening" : "Script updated", capture.running ? "live" : "");
+    setStatus(capture.running ? "Listening" : "Script updated. Click Save call when you're done.", capture.running ? "live" : "");
   } catch (e) {
     console.error(e);
     setStatus("Update failed: " + (e?.message || e).toString().slice(0, 90), "");
@@ -439,11 +498,12 @@ async function checkClose() {
     const msg = await c.messages.create({
       model: "claude-opus-5-5", max_tokens: 4000,
       output_config: { effort: "low", format: { type: "json_schema", schema: CLOSE_SCHEMA } },
-      system: CLOSE_SYSTEM,
+      system: withPlaybook(CLOSE_SYSTEM),
       messages: [{ role: "user", content: `What he told Sean earlier:\n${ctx || "(not much yet)"}\n\nRight before the price:\n${before}\n\nSince Sean said the price:\n${after}` }],
     });
     if (msg.stop_reason === "refusal") throw new Error("declined");
     closeState = JSON.parse(msg.content.find((b) => b.type === "text")?.text || "{}");
+    if (closeState.status !== "waiting") shown.close.push(closeState);
     closeRev = r; renderClose();
   } catch (e) { console.error(e); $("closeStatus").textContent = "Couldn't read that. It will retry when he talks again."; }
   finally { closeInFlight = false; if (closeRerun) setTimeout(checkClose, 300); }
@@ -454,7 +514,7 @@ function renderClose() {
   box.hidden = !closeMode;
   if (!closeMode) return;
   const cs = closeState || { status: "waiting" };
-  const labels = { waiting: "Price said. Stay quiet and let him answer.", yes: "He's in", objection: "He's pushing back", question: "He has a question", no: "He said no" };
+  const labels = { waiting: "Price said. Silence. Let him answer.", yes: "He's in", objection: "He's pushing back", question: "He has a question", no: "He said no" };
   $("closeStatus").textContent = labels[cs.status] || "";
   $("closeHeard").textContent = cs.heard ? `"${cs.heard}"` : "";
   $("closeSay").textContent = cs.say || (cs.status === "waiting" ? "Don't fill the silence. Wait for him." : "");
@@ -535,6 +595,7 @@ function startBrowser() {
 async function startListening() {
   try {
     capture.running = true;
+    loadPlaybook();
     if ((LS.get("mode") || "deepgram") === "deepgram") await startDeepgram(); else startBrowser();
     startedAt = startedAt || Date.now();
     timerInt = setInterval(() => { const s = Math.floor((Date.now() - startedAt) / 1000); $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
@@ -557,7 +618,7 @@ function stopListening(silent = false) {
   capture = { streams: [], sockets: [], recorders: [], keepalives: [], recog: null, running: false };
   clearInterval(timerInt); clearInterval(loopInt);
   $("startBtn").textContent = "Start listening"; $("startBtn").className = "primary";
-  if (!silent) { setStatus("Stopped", ""); analyze(true); }
+  if (!silent) { setStatus("Stopped. Click Save call to log how it ended.", ""); analyze(true); }
 }
 
 // ---------- Session save/restore (survives a refresh) ----------
@@ -573,7 +634,7 @@ function loadSession() {
 // ---------- Buttons ----------
 function openSettings() {
   $("dgKey").value = LS.get("dgKey"); $("anKey").value = LS.get("anKey");
-  $("mode").value = LS.get("mode") || "deepgram"; $("priceLine").value = LS.get("price") || DEFAULT_PRICE;
+  $("mode").value = LS.get("mode") || "deepgram"; $("hubKey").value = LS.get("hubKey"); $("priceLine").value = LS.get("price") || DEFAULT_PRICE;
   if (!$("settings").open) $("settings").showModal();
 }
 $("settingsBtn").onclick = openSettings;
@@ -581,6 +642,7 @@ $("settingsCancel").onclick = () => $("settings").close();
 $("settingsSave").onclick = () => {
   LS.set("dgKey", $("dgKey").value.trim()); LS.set("anKey", $("anKey").value.trim());
   LS.set("mode", $("mode").value); LS.set("price", $("priceLine").value.trim() || DEFAULT_PRICE);
+  LS.set("hubKey", $("hubKey").value.trim()); loadPlaybook();
   $("settings").close(); renderPitch(); setStatus("Saved", "");
 };
 $("startBtn").onclick = () => (capture.running ? stopListening() : startListening());
@@ -596,7 +658,7 @@ $("pasteGo").onclick = () => {
     if (m) lines.push({ who: me.test(m[1].trim()) ? "you" : "him", text: m[2], t: Date.now() });
     else if (ln.trim()) lines.push({ who: "call", text: ln.trim(), t: Date.now() });
   }
-  rev++; $("paste").close(); renderTranscript(); analyze(true);
+  rev++; $("paste").close(); renderTranscript(); renderQCount(); analyze(true);
 };
 $("copyBtn").onclick = async () => {
   const s = state || {};
@@ -621,7 +683,8 @@ $("newBtn").onclick = () => {
   if (capture.running) stopListening(true);
   lines = []; state = null; interim = { you: "", him: "", call: "" }; lastPitch = {};
   for (const k in locked) delete locked[k];
-  lastAnalyzedCount = 0; rev = 0; startedAt = 0; if (closeMode) setCloseMode(false); $("timer").textContent = ""; $("prospectName").value = "";
+  shown = { ask: new Set(), resp: {}, close: [] }; LS.set("savedSlug", ""); $("saveNote").value = "";
+  lastAnalyzedCount = 0; rev = 0; startedAt = 0; setTimeout(renderQCount); if (closeMode) setCloseMode(false); $("timer").textContent = ""; $("prospectName").value = "";
   $("pitch").innerHTML = ""; LS.set("session", "");
   renderNotes(); renderPitch(); renderTranscript(); setStatus("Ready for the next call", "");
 };
@@ -633,8 +696,135 @@ function confirmClear() {
 }
 $("prospectName").addEventListener("input", () => { renderTranscript(); saveSession(); });
 
+// ---------- Hub: save calls, learn a playbook ----------
+const HUB = "https://elvyn-hub.elvyn-dms.workers.dev";
+let shown = { ask: new Set(), resp: {}, close: [] };
+async function hub(path, body) {
+  const key = LS.get("hubKey"); if (!key) throw new Error("Add your hub key in Settings");
+  const r = await fetch(HUB + path, body ? { method: "POST", headers: { authorization: "Bearer " + key, "content-type": "application/json" }, body: JSON.stringify(body) }
+                                         : { headers: { authorization: "Bearer " + key } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Hub error " + r.status);
+  return j;
+}
+async function loadPlaybook() {
+  if (!LS.get("hubKey")) { $("pbBadge").textContent = ""; return; }
+  try {
+    const j = await hub("/list?topic=sales-calls&kind=playbook&limit=1");
+    playbook = j.notes?.[0]?.body || "";
+    $("pbBadge").textContent = playbook ? "Playbook on" : "No playbook yet";
+  } catch (e) { $("pbBadge").textContent = "Playbook offline"; console.error(e); }
+}
+
+const OUTCOMES = { "paid": "Paid on the call", "yes-later": "Said yes, paying later", "follow-up": "Follow-up set, undecided", "not-now": "Not now", "no": "No" };
+function callBody(outcome, note) {
+  const s = state || {}, mins = startedAt ? Math.round((Date.now() - startedAt) / 60000) : "";
+  return [
+    `OUTCOME: ${outcome}`,
+    `DATE: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`,
+    mins !== "" ? `LENGTH: ${mins} min` : "",
+    note ? `SEAN'S NOTE: ${note}` : "",
+    `\n--- WHAT HE SAID ---\n${JSON.stringify({ name: s.name, snapshot: s.snapshot, goal: s.goal, pain: s.pain, why: s.why, stories: s.stories, tried: s.tried, diagnosis: s.diagnosis, timeline_money: s.timeline_money, objections: s.objections }, null, 1)}`,
+    `\n--- PITCH AS IT STOOD ---\n${BEATS.map(([id]) => `${id}: ${locked[id] ?? s.pitch?.[id] ?? ""}`).join("\n")}`,
+    `\n--- QUESTIONS THE PAGE SUGGESTED ---\n${[...shown.ask].join("\n") || "(none)"}`,
+    `\n--- OBJECTION ANSWERS THE PAGE SHOWED ---\n${Object.entries(shown.resp).map(([o, r]) => `${o} -> ${r}`).join("\n") || "(none)"}`,
+    `\n--- AFTER THE PRICE ---\n${shown.close.map((c) => `[${c.status}] he: ${c.heard} | say: ${c.say}`).join("\n") || "(not used)"}`,
+    `\n--- TRANSCRIPT ---\n${lines.map(lineText).join("\n").slice(-90000)}`,
+  ].filter(Boolean).join("\n");
+}
+
+$("saveBtn").onclick = () => {
+  if (!lines.length) { setStatus("Nothing to save yet", ""); return; }
+  if (!LS.get("hubKey")) { openSettings(); setStatus("Add your hub key first", ""); return; }
+  $("saveErr").textContent = ""; $("save").showModal();
+};
+$("saveCancel").onclick = () => $("save").close();
+$("saveGo").onclick = async () => {
+  const outcome = $("outcome").value, note = $("saveNote").value.trim();
+  const name = ($("prospectName").value || state?.name || "prospect").trim();
+  const day = new Date().toISOString().slice(0, 10);
+  const slug = LS.get("savedSlug") || `call-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${day}-${Date.now().toString(36).slice(-4)}`;
+  $("saveGo").disabled = true; $("saveErr").textContent = "Saving...";
+  try {
+    await hub("/save", { slug, kind: "sales-call", topic: "sales-calls", tags: ["sales-call", outcome],
+      title: `Sales call: ${name} (${day}) - ${OUTCOMES[outcome]}`, body: callBody(outcome, note) });
+    LS.set("savedSlug", slug);
+    $("save").close(); setStatus("Call saved. Updating playbook...", "think");
+    await rebuildPlaybook();
+  } catch (e) { $("saveErr").textContent = e.message; }
+  finally { $("saveGo").disabled = false; }
+};
+
+const PB_SYSTEM = `You maintain Sean's sales-call playbook. Sean is a dating coach (ELVYN) who sells a 3-month 1:1 mentorship ($3,000 upfront) on camera-on Google Meet calls. His process: Diagnose -> Draw (sketch pad: where he is vs where he wants to be) -> Show the program as outcomes -> Clear price -> Silence.
+You get every saved call (outcome, what the guy said, the pitch, the questions and objection answers the call page suggested, what happened after the price, Sean's note, and the transcript) plus the current playbook. Rewrite the playbook so the next call goes better. Learn from evidence: compare calls that paid or said yes against calls that didn't. Quote Sean's real lines that worked. Keep what still holds, drop what the calls disproved, and mark anything resting on one call as "(1 call)".
+Sections, in this order, as short bullets Sean can use mid-call:
+1. Scoreboard: calls saved, paid, yes-later, follow-up, not-now, no.
+2. Who buys: patterns in the guys who paid or said yes vs the ones who didn't.
+3. Questions that open him up: Sean's core set of 10-13 questions, in the order to ask them, picked from the ones that got the longest, most emotional or most useful answers, word for word.
+4. Where to dig: the stories and moments worth slowing down on.
+5. Pitch lines that land: lines from the pitch that got agreement, word for word.
+6. Objections and what worked: each objection seen, the answer that moved him (or what failed).
+7. Don't: things that hurt calls.
+Plain text, no markdown headers beyond the numbered section titles, under 900 words. Never invent results the calls don't show.`;
+
+async function rebuildPlaybook() {
+  const c = getClient(); if (!c) throw new Error("Add your Anthropic key in Settings");
+  const j = await hub("/list?topic=sales-calls&kind=sales-call&limit=60");
+  const calls = (j.notes || []).map((n, i) => {
+    let b = n.body;
+    if (i >= 15) b = b.split("\n--- TRANSCRIPT ---")[0]; // older calls: notes only, keeps it fast
+    else b = b.replace(/(--- TRANSCRIPT ---\n)([\s\S]*)/, (m, h, t) => h + t.slice(-30000));
+    return `=== ${n.title} ===\n${b}`;
+  });
+  if (!calls.length) { setStatus("No saved calls yet", ""); return; }
+  const msg = await c.messages.create({
+    model: "claude-opus-5-5", max_tokens: 16000, output_config: { effort: "medium" },
+    system: PB_SYSTEM,
+    messages: [{ role: "user", content: `CURRENT PLAYBOOK:\n${playbook || "(none yet)"}\n\nSAVED CALLS (newest first):\n\n${calls.join("\n\n")}` }],
+  });
+  if (msg.stop_reason === "refusal") throw new Error("Claude declined the playbook update");
+  const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  if (!text) throw new Error("Empty playbook");
+  await hub("/save", { slug: "sales-call-playbook", kind: "playbook", topic: "sales-calls", tags: ["sales-call", "playbook"],
+    title: `Sales call playbook (learned from ${calls.length} calls, ${new Date().toISOString().slice(0, 10)})`, body: text });
+  playbook = text; $("pbBadge").textContent = "Playbook on";
+  setStatus(`Playbook updated from ${calls.length} calls`, "");
+}
+
+async function openPast() {
+  $("pastErr").textContent = ""; $("pastList").textContent = "Loading..."; $("past").showModal();
+  try {
+    const j = await hub("/list?topic=sales-calls&kind=sales-call&limit=30");
+    const notes = j.notes || [];
+    $("pastList").innerHTML = notes.length ? "" : "No saved calls yet.";
+    for (const n of notes) {
+      const cur = (n.body.match(/^OUTCOME: (\S+)/) || [])[1] || "follow-up";
+      const row = document.createElement("div"); row.className = "pc";
+      row.innerHTML = `<div>${esc(n.title.replace(/ - .*$/, ""))}<small>${esc((n.updated_at || "").slice(0, 10))}</small></div>
+        <select>${Object.entries(OUTCOMES).map(([k, v]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+      row.querySelector("select").onchange = async (e) => {
+        const v = e.target.value;
+        try {
+          await hub("/save", { slug: n.slug, kind: "sales-call", topic: "sales-calls", tags: ["sales-call", v],
+            title: n.title.replace(/ - .*$/, "") + " - " + OUTCOMES[v], body: n.body.replace(/^OUTCOME: \S+/, "OUTCOME: " + v) });
+          $("pastErr").textContent = "Saved. Updating playbook...";
+          await rebuildPlaybook(); $("pastErr").textContent = "Playbook updated.";
+        } catch (err) { $("pastErr").textContent = err.message; }
+      };
+      $("pastList").appendChild(row);
+    }
+  } catch (e) { $("pastList").textContent = ""; $("pastErr").textContent = e.message; }
+}
+$("pastBtn").onclick = openPast;
+$("pastClose").onclick = () => $("past").close();
+$("pbView").onclick = () => { $("pbText").textContent = playbook || "No playbook yet. Save a call to start one."; $("pbDialog").showModal(); };
+$("pbClose").onclick = () => $("pbDialog").close();
+$("pbRebuild").onclick = async () => { $("pbText").textContent = "Relearning..."; try { await rebuildPlaybook(); $("pbText").textContent = playbook; } catch (e) { $("pbText").textContent = e.message; } };
+
 // ---------- Boot ----------
 loadSession();
+loadPlaybook();
+renderQCount();
 renderNotes(); renderPitch(); renderTranscript();
 if (!LS.get("anKey")) setStatus("Open Settings to add your keys", "");
 window.__elvyn = { addFinal, analyze, setCloseMode, get state() { return state; } };
