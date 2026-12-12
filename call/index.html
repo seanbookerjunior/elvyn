@@ -168,6 +168,7 @@
   <span id="pbBadge" class="status" title="Your playbook, learned from past calls"></span>
   <button id="copyBtn" title="Copy his notes and the transcript">Copy recap</button>
   <button id="newBtn" title="Clear everything for the next call">New call</button>
+  <button id="videoBtn" title="Record video of the Meet tab (saved to Downloads at Stop). Off = use Fathom.">Video: off</button>
   <button id="settingsBtn">Settings</button>
 </header>
 <div id="todayBar">
@@ -774,7 +775,7 @@ async function getReady() {
   buildRows(mode); $("readyBox").hidden = false; $("cancelBtn").hidden = false;
   $("startBtn").disabled = true; $("startBtn").textContent = "Getting ready...";
   checkClaude(); checkHub(); checkName();
-  if (mode === "deepgram") markRow("video", LS.get("recordVideo", "on") === "on" ? "ok" : "wait", LS.get("recordVideo", "on") === "on" ? "Starts when you go live" : "Off (Settings)");
+  if (mode === "deepgram") markRow("video", videoOn() ? "ok" : "wait", videoOn() ? "Starts when you go live" : "Off (Video button)");
   try {
     if (mode === "deepgram") await startDeepgram(); else await prepareBrowser();
     $("startBtn").disabled = false; $("startBtn").textContent = "Go live"; $("startBtn").className = "golive";
@@ -794,7 +795,7 @@ function goLive() {
   if (mode === "deepgram") {
     feedDeepgram();
     $("sources").textContent = "His audio: Meet tab · Your audio: mic";
-    if (LS.get("recordVideo", "on") === "on" && capture.disp) startVideo(capture.disp, capture.mic);
+    if (videoOn() && capture.disp) startVideo(capture.disp, capture.mic);
   } else startBrowser();
   loadPlaybook();
   startedAt = startedAt || Date.now();
@@ -803,6 +804,18 @@ function goLive() {
   $("readyBox").hidden = true; $("cancelBtn").hidden = true;
   $("startBtn").textContent = "Stop"; $("startBtn").className = "stop"; $("startBtn").title = "End the call";
   setStatus("Listening", "live");
+}
+
+// Video is off by default (Fathom records). The top-bar button toggles it, even mid-call.
+function videoOn() { return LS.get("videoRec", "off") === "on"; }
+function showVideoBtn() { const b = $("videoBtn"); if (b) { b.textContent = videoOn() ? "Video: on" : "Video: off"; b.classList.toggle("primary", videoOn()); } }
+function toggleVideo() {
+  LS.set("videoRec", videoOn() ? "off" : "on"); showVideoBtn();
+  if (phase === "live") {
+    if (videoOn() && !video && capture.disp) startVideo(capture.disp, capture.mic);
+    else if (!videoOn() && video) finishVideo();
+  }
+  if (phase === "ready") markRow("video", videoOn() ? "ok" : "wait", videoOn() ? "Starts when you go live" : "Off (Video button)");
 }
 
 // ---------- Video: record the Meet tab (picture + both voices), saved to Downloads at Stop ----------
@@ -872,15 +885,16 @@ function loadSession() {
 // ---------- Buttons ----------
 function openSettings() {
   $("dgKey").value = LS.get("dgKey"); $("anKey").value = LS.get("anKey");
-  $("mode").value = LS.get("mode") || "deepgram"; $("hubKey").value = LS.get("hubKey"); $("recordVideo").value = LS.get("recordVideo", "on"); $("priceLine").value = LS.get("price") || DEFAULT_PRICE;
+  $("mode").value = LS.get("mode") || "deepgram"; $("hubKey").value = LS.get("hubKey"); $("recordVideo").value = videoOn() ? "on" : "off"; $("priceLine").value = LS.get("price") || DEFAULT_PRICE;
   if (!$("settings").open) $("settings").showModal();
 }
 $("settingsBtn").onclick = openSettings;
+$("videoBtn").onclick = toggleVideo; showVideoBtn();
 $("settingsCancel").onclick = () => $("settings").close();
 $("settingsSave").onclick = () => {
   LS.set("dgKey", $("dgKey").value.trim()); LS.set("anKey", $("anKey").value.trim());
   LS.set("mode", $("mode").value); LS.set("price", $("priceLine").value.trim() || DEFAULT_PRICE);
-  LS.set("hubKey", $("hubKey").value.trim()); LS.set("recordVideo", $("recordVideo").value); loadPlaybook(); loadDay();
+  LS.set("hubKey", $("hubKey").value.trim()); LS.set("videoRec", $("recordVideo").value); showVideoBtn(); loadPlaybook(); loadDay();
   $("settings").close(); renderPitch(); setStatus("Saved", "");
 };
 $("startBtn").onclick = () => (phase === "idle" ? getReady() : phase === "ready" ? goLive() : stopListening());
