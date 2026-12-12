@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2QGV140SQK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-2QGV140SQK');
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELVYN | The First Date Plan</title>
+  <meta name="description" content="The first date plan Sean gives his clients: texting, where to go, the first 5 minutes, making the move, and after." />
+  <!-- Sent only in DMs (PLAN keyword): kept out of search results and off the main site's menus -->
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/styles.css?v=3" />
+  <link rel="stylesheet" href="/coaching-page.css?v=15" />
+  <link rel="icon" type="image/png" href="/images/Elvyn new logo.PNG" />
+  <style>
+    :root { --fp-blue: #38bdf8; --fp-blue2: #438afc; --fp-red: #f87171; --fp-card: rgba(15, 23, 42, 0.9);
+      --fp-line: rgba(148, 163, 184, 0.22); --fp-text: #f9fafb; }
+    .pc-eyebrow, .pc-body, .pc-lead { color: #f9fafb; }
+    .fp-card { background: var(--fp-card); border: 1px solid var(--fp-line); border-radius: 16px; padding: 1.4rem; }
+    .fp-cap { margin-top: 0.9rem; font-size: 0.85rem; color: var(--fp-text); text-align: center; }
+
+    /* Night timeline (tabs) */
+    .fp-tabs { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding: 0.2rem 0 0.8rem; margin-top: 2rem;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    .fp-tabs::-webkit-scrollbar { display: none; }
+    .fp-tab { flex: 0 0 auto; scroll-snap-align: start; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;
+      border: 1px solid var(--fp-line); background: rgba(148, 163, 184, 0.08); color: var(--fp-text);
+      border-radius: 999px; padding: 0.55rem 0.95rem; font: 600 0.85rem Inter, sans-serif; }
+    .fp-tab b { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; font-size: 0.75rem;
+      border: 1px solid var(--fp-blue); color: var(--fp-blue); }
+    .fp-tab[aria-selected="true"] { background: linear-gradient(135deg, #2563eb, var(--fp-blue)); border-color: transparent; }
+    .fp-tab[aria-selected="true"] b { background: #f9fafb; color: #2563eb; border-color: #f9fafb; }
+    .fp-tab.is-done b { background: var(--fp-blue); color: #000; }
+    .fp-meter { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.15); overflow: hidden; }
+    .fp-meter i { display: block; height: 100%; width: 16.6%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, var(--fp-blue));
+      transition: width 0.35s ease; }
+    .fp-panel { margin-top: 1.2rem; }
+    .fp-panel[hidden] { display: none; }
+    .fp-when { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fp-blue); font-weight: 700; }
+    .fp-panel h3 { font-size: clamp(1.3rem, 3.6vw, 1.6rem); margin: 0.4rem 0 0.9rem; color: #f9fafb; }
+    .fp-rules { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+    .fp-rules li { position: relative; padding-left: 1.4rem; color: var(--fp-text); line-height: 1.5; }
+    .fp-rules li::before { content: ""; position: absolute; left: 0; top: 0.55rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--fp-blue); }
+    .fp-rules strong { color: #f9fafb; }
+    .fp-nav { display: flex; justify-content: space-between; gap: 0.8rem; margin-top: 1.4rem; }
+    .fp-nav .btn { flex: 1; font-size: 0.75rem; padding: 0.7rem 1rem; }
+    .fp-nav .btn[disabled] { opacity: 0.35; pointer-events: none; }
+
+    /* Do / Don't */
+    .fp-dd { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 1.1rem; }
+    .fp-dd div { border-radius: 12px; padding: 0.8rem 0.9rem; font-size: 0.9rem; line-height: 1.45; color: var(--fp-text); }
+    .fp-dd span { display: block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; margin-bottom: 0.35rem; }
+    .fp-no { border: 1px dashed rgba(248, 113, 113, 0.55); }
+    .fp-no span { color: var(--fp-red); }
+    .fp-yes { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.5); }
+    .fp-yes span { color: var(--fp-blue); }
+
+    /* Phone texting visual */
+    .fp-phone { max-width: 340px; margin: 1.2rem auto 0; border-radius: 26px; border: 1px solid var(--fp-line); background: #05070d;
+      padding: 1rem 0.9rem 1.1rem; }
+    .fp-phone-top { text-align: center; font-size: 0.75rem; color: var(--fp-text); margin-bottom: 0.8rem; font-weight: 600; }
+    .fp-msg { max-width: 82%; padding: 0.55rem 0.8rem; border-radius: 18px; font-size: 0.88rem; line-height: 1.4; margin-top: 0.4rem;
+      opacity: 0; transform: translateY(8px); transition: opacity 0.4s ease, transform 0.4s ease; }
+    .fp-msg.is-in { opacity: 1; transform: none; }
+    .fp-me { margin-left: auto; background: linear-gradient(135deg, #2563eb, var(--fp-blue2)); color: #f9fafb; border-bottom-right-radius: 6px; }
+    .fp-her { background: #1f2937; color: #f9fafb; border-bottom-left-radius: 6px; }
+    .fp-gap { text-align: center; font-size: 0.7rem; color: var(--fp-text); margin: 0.7rem 0 0.2rem; opacity: 0; transition: opacity 0.4s; letter-spacing: 0.08em; }
+    .fp-gap.is-in { opacity: 0.75; }
+    .fp-count { display: flex; align-items: center; gap: 0.6rem; margin-top: 1rem; font-size: 0.82rem; color: var(--fp-text); }
+    .fp-dots { display: flex; gap: 0.3rem; }
+    .fp-dots i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: rgba(148, 163, 184, 0.25); }
+    .fp-dots i.on { background: var(--fp-blue); }
+    .fp-dots i.over { background: transparent; border: 1px dashed var(--fp-red); }
+
+    /* 5 minute touch clock */
+    .fp-clock { display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: center; margin-top: 1.2rem; }
+    .fp-ring { width: 6.5rem; height: 6.5rem; }
+    .fp-ring circle { fill: none; stroke-width: 9; }
+    .fp-ring .bg { stroke: rgba(148, 163, 184, 0.15); }
+    .fp-ring .fg { stroke: url(#fpGrad); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%;
+      stroke-dasharray: 264; stroke-dashoffset: 264; transition: stroke-dashoffset 1.6s ease; }
+    .fp-ring.is-in .fg { stroke-dashoffset: 0; }
+    .fp-ring text { fill: #f9fafb; font: 700 20px Inter, sans-serif; }
+    .fp-ring text.sm { font: 600 9px Inter, sans-serif; letter-spacing: 0.1em; }
+
+    /* Escalation ladder */
+    .fp-ladder { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; gap: 0.45rem; }
+    .fp-ladder li { display: grid; grid-template-columns: 2rem 1fr; gap: 0.8rem; align-items: center; padding: 0.6rem 0.8rem;
+      border-radius: 12px; background: rgba(148, 163, 184, 0.08); color: var(--fp-text); font-size: 0.92rem; }
+    .fp-ladder li b { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--fp-blue); color: var(--fp-blue); font-size: 0.8rem; }
+    .fp-ladder li:last-child { background: linear-gradient(135deg, #2563eb, var(--fp-blue)); color: #f9fafb; font-weight: 700; }
+    .fp-ladder li:last-child b { background: #f9fafb; color: #2563eb; border-color: #f9fafb; }
+
+    /* Checklist */
+    .fp-check { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; gap: 0.55rem; }
+    .fp-check label { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.8rem; align-items: center; cursor: pointer;
+      padding: 0.8rem 0.9rem; border-radius: 12px; border: 1px solid var(--fp-line); background: var(--fp-card); color: var(--fp-text); }
+    .fp-check input { appearance: none; -webkit-appearance: none; width: 1.6rem; height: 1.6rem; border-radius: 8px; margin: 0;
+      border: 2px solid var(--fp-blue); display: grid; place-items: center; cursor: pointer; }
+    .fp-check input:checked { background: var(--fp-blue); }
+    .fp-check input:checked::after { content: "\2713"; color: #000; font-weight: 700; font-size: 0.95rem; }
+    .fp-check input:checked + span { text-decoration: line-through; opacity: 0.7; }
+    .fp-ready { margin-top: 1rem; text-align: center; font-weight: 700; color: var(--fp-blue); min-height: 1.4em; }
+
+    /* Two outcomes */
+    .fp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+    .fp-two h3 { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 0.9rem; }
+    .fp-bad h3 { color: var(--fp-red); }
+    .fp-good h3 { color: var(--fp-blue); }
+    .fp-two ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+    .fp-two li { padding: 0.55rem 0.75rem; border-radius: 10px; background: rgba(148, 163, 184, 0.08); font-size: 0.88rem; color: var(--fp-text); }
+    .fp-end { margin-top: 0.9rem; padding: 0.65rem; border-radius: 10px; font-weight: 700; text-align: center; font-size: 0.92rem; }
+    .fp-bad .fp-end { color: var(--fp-red); border: 1px solid rgba(248, 113, 113, 0.45); }
+    .fp-good .fp-end { color: #f9fafb; background: linear-gradient(135deg, #2563eb, var(--fp-blue)); }
+
+    /* Closing CTA */
+    .fp-cta { text-align: center; border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(56, 189, 248, 0.06)); }
+    .fp-cta p { color: #f9fafb; }
+    .fp-cta .btn { margin-top: 1.2rem; }
+
+    @media (max-width: 680px) {
+      .fp-two { grid-template-columns: 1fr; }
+      .fp-dd { grid-template-columns: 1fr; }
+      .fp-clock { grid-template-columns: 1fr; justify-items: center; }
+      .fp-clock .fp-rules { justify-self: stretch; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fp-msg, .fp-gap, .fp-ring .fg, .fp-meter i { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main id="main" class="pc-main">
+    <!-- ===== Opening ===== -->
+    <section class="pc-section pc-hero">
+      <div class="pc-container">
+        <img src="/images/elvyn-logo.png" alt="ELVYN" class="pc-hero-banner" width="800" height="250" />
+        <p class="pc-eyebrow">The plan I give my clients</p>
+        <h1 class="pc-h1" style="text-transform:none">The First Date Plan <span class="pc-accent">that gets you the second one.</span></h1>
+        <p class="pc-body" style="margin-top:1rem">Most first dates don't die because of looks or money. They die because nobody led. Here's the whole night, step by step, from the first text to the next date.</p>
+      </div>
+    </section>
+
+    <!-- ===== The night, step by step ===== -->
+    <section class="pc-section" id="plan">
+      <div class="pc-container">
+        <p class="pc-eyebrow">Tap through the night</p>
+        <h2 class="pc-h2">6 steps. <span class="pc-accent">One date.</span></h2>
+
+        <div class="fp-tabs" role="tablist" aria-label="Steps of the date">
+          <button class="fp-tab" role="tab" aria-selected="true" aria-controls="s1" id="t1"><b>1</b>Texting</button>
+          <button class="fp-tab" role="tab" aria-selected="false" aria-controls="s2" id="t2" tabindex="-1"><b>2</b>Where</button>
+          <button class="fp-tab" role="tab" aria-selected="false" aria-controls="s3" id="t3" tabindex="-1"><b>3</b>First 5 min</button>
+          <button class="fp-tab" role="tab" aria-selected="false" aria-controls="s4" id="t4" tabindex="-1"><b>4</b>During</button>
+          <button class="fp-tab" role="tab" aria-selected="false" aria-controls="s5" id="t5" tabindex="-1"><b>5</b>The move</button>
+          <button class="fp-tab" role="tab" aria-selected="false" aria-controls="s6" id="t6" tabindex="-1"><b>6</b>After</button>
+        </div>
+        <div class="fp-meter" aria-hidden="true"><i id="fpMeter"></i></div>
+
+        <!-- 1 -->
+        <div class="fp-panel fp-card" role="tabpanel" id="s1" aria-labelledby="t1">
+          <span class="fp-when">Before the date</span>
+          <h3>Texting is for setting the date. That's it.</h3>
+          <ul class="fp-rules">
+            <li><strong>Get to the point.</strong> She already knows if she wants to see you again.</li>
+            <li><strong>2 or 3 messages of back and forth, then ask to set up the date.</strong> Small talk over text is energy leaking out.</li>
+            <li><strong>Don't answer everything at once.</strong> Let it breathe.</li>
+            <li><strong>Confirm the day before.</strong> Fast, clear intent.</li>
+          </ul>
+          <div class="fp-phone" id="fpPhone" aria-label="Example text conversation">
+            <div class="fp-phone-top">Her</div>
+            <div class="fp-msg fp-me">Hey it's Sean, from the bar. It was dope meeting you</div>
+            <div class="fp-msg fp-her">Haha hey! It was fun, your friend was hilarious</div>
+            <div class="fp-msg fp-me">He has his moments. You free this week to do something?</div>
+            <div class="fp-msg fp-her">Yeah Thursday works</div>
+            <div class="fp-msg fp-me">Thursday 7. I'll send you the spot</div>
+            <div class="fp-gap">THE DAY BEFORE</div>
+            <div class="fp-msg fp-me">How's your day going? Still down for tomorrow?</div>
+            <div class="fp-msg fp-her">Yes! Excited</div>
+          </div>
+          <div class="fp-count"><span>Your messages:</span><span class="fp-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="over"></i></span><span>Asked on message 2. Date set.</span></div>
+          <div class="fp-nav"><button class="btn btn-ghost" data-go="-1" disabled>Back</button><button class="btn btn-primary" data-go="1">Next: where</button></div>
+        </div>
+
+        <!-- 2 -->
+        <div class="fp-panel fp-card" role="tabpanel" id="s2" aria-labelledby="t2" hidden>
+          <span class="fp-when">Where to go</span>
+          <h3>You pick the spot. She wants a man who decides.</h3>
+          <ul class="fp-rules">
+            <li><strong>Somewhere you know.</strong> You're relaxed, so she's relaxed.</li>
+            <li><strong>Cheap is fine.</strong> The vibe matters, not the bill.</li>
+            <li><strong>Activity dates are a great way to break the touch barrier.</strong> Bowling, mini golf, a class: touch happens naturally.</li>
+            <li><strong>Have a second spot close by,</strong> so the night can move.</li>
+          </ul>
+          <div class="fp-dd">
+            <div class="fp-no"><span>Don't</span>"Idk, where do you wanna go?"</div>
+            <div class="fp-yes"><span>Do</span>"There's a spot I like on 5th. Thursday 7."</div>
+          </div>
+          <div class="fp-nav"><button class="btn btn-ghost" data-go="-1">Back</button><button class="btn btn-primary" data-go="1">Next: first 5 min</button></div>
+        </div>
+
+        <!-- 3 -->
+        <div class="fp-panel fp-card" role="tabpanel" id="s3" aria-labelledby="t3" hidden>
+          <span class="fp-when">The first 5 minutes</span>
+          <h3>Touch early, or it starts to feel platonic.</h3>
+          <div class="fp-clock">
+            <svg class="fp-ring" id="fpRing" viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="fpGrad" x1="0" x2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+              <circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/>
+              <text x="50" y="52" text-anchor="middle">5:00</text><text class="sm" x="50" y="66" text-anchor="middle">MINUTES</text>
+            </svg>
+            <ul class="fp-rules">
+              <li><strong>A hug with some oomph</strong> when you first see her. Not a handshake.</li>
+              <li><strong>A hand on her arm</strong> when you laugh.</li>
+              <li><strong>Natural and early.</strong> If you don't touch her in the first 5 minutes, it starts to feel platonic.</li>
+            </ul>
+          </div>
+          <div class="fp-nav"><button class="btn btn-ghost" data-go="-1">Back</button><button class="btn btn-primary" data-go="1">Next: during</button></div>
+        </div>
+
+        <!-- 4 -->
+        <div class="fp-panel fp-card" role="tabpanel" id="s4" aria-labelledby="t4" hidden>
+          <span class="fp-when">During the date</span>
+          <h3>Make her the main character.</h3>
+          <ul class="fp-rules">
+            <li><strong>Ask, then actually listen.</strong> Give her room to open up.</li>
+            <li><strong>Don't perform.</strong> Show who you are: humor, competence, depth.</li>
+            <li><strong>No interview.</strong> Pick up what she says and go deeper.</li>
+            <li><strong>Be sexy. Make eye contact. Flirt.</strong> You're on a date, not at a networking event.</li>
+          </ul>
+          <div class="fp-dd">
+            <div class="fp-no"><span>Interview</span>"What do you do? Where are you from? Do you have siblings?"</div>
+            <div class="fp-yes"><span>Conversation</span>"Wait, you quit your job to travel? What made you finally do it?"</div>
+          </div>
+          <div class="fp-nav"><button class="btn btn-ghost" data-go="-1">Back</button><button class="btn btn-primary" data-go="1">Next: the move</button></div>
+        </div>
+
+        <!-- 5 -->
+        <div class="fp-panel fp-card" role="tabpanel" id="s5" aria-labelledby="t5" hidden>
+          <span class="fp-when">Making the move</span>
+          <h3>She'll never give you a clear yes.</h3>
+          <p class="pc-body" style="margin:0">Women talk with energy, not words. Waiting for permission is the move that kills it. Build it step by step:</p>
+          <ol class="fp-ladder">
+            <li><b>1</b>Read the signals: she's leaning in, holding eye contact, touching back</li>
+            <li><b>2</b>Compliment her directly. Something real, not her looks</li>
+            <li><b>3</b>Keep the touch going</li>
+            <li><b>4</b>Make the move. Kiss on the first or second date</li>
+          </ol>
+          <p class="fp-cap">Hesitating is what kills it.</p>
+          <div class="fp-nav"><button class="btn btn-ghost" data-go="-1">Back</button><button class="btn btn-primary" data-go="1">Next: after</button></div>
+        </div>
+
+        <!-- 6 -->
+        <div class="fp-panel fp-card" role="tabpanel" id="s6" aria-labelledby="t6" hidden>
+          <span class="fp-when">After</span>
+          <h3>Set the next one. Then live your life.</h3>
+          <ul class="fp-rules">
+            <li><strong>Text the next day,</strong> short: you had a good time.</li>
+            <li><strong>Set the second date</strong> in that same thread.</li>
+            <li><strong>Don't overtext.</strong> Set it, then go live your life.</li>
+          </ul>
+          <div class="fp-dd">
+            <div class="fp-no"><span>Don't</span>A paragraph about how great the night was, then nothing planned.</div>
+            <div class="fp-yes"><span>Do</span>"Had a really good time last night. Let's do Saturday."</div>
+          </div>
+          <div class="fp-nav"><button class="btn btn-ghost" data-go="-1">Back</button><a class="btn btn-primary" href="#ready">Your checklist</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Two ways the night goes ===== -->
+    <section class="pc-section">
+      <div class="pc-container">
+        <p class="pc-eyebrow">Same date. Two endings.</p>
+        <h2 class="pc-h2">Nobody led <span class="pc-accent">vs. you led.</span></h2>
+        <div class="fp-two">
+          <div class="fp-card fp-bad"><h3>Nobody led</h3>
+            <ul><li>Small talk over text for a week</li><li>"Where do you wanna go?"</li><li>Handshake, no touch all night</li><li>Waited for a sign that never came</li></ul>
+            <div class="fp-end">She goes ghost.</div></div>
+          <div class="fp-card fp-good"><h3>You led</h3>
+            <ul><li>Asked her out in 2 or 3 texts</li><li>Your spot, your plan</li><li>Hug with oomph, touch early</li><li>Read it, made the move</li></ul>
+            <div class="fp-end">Second date.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Checklist ===== -->
+    <section class="pc-section" id="ready">
+      <div class="pc-container">
+        <p class="pc-eyebrow">Before your next date</p>
+        <h2 class="pc-h2">Check it off. <span class="pc-accent">Walk in ready.</span></h2>
+        <ul class="fp-check" id="fpCheck">
+          <li><label><input type="checkbox" /><span>Asked her out after 2 or 3 messages</span></label></li>
+          <li><label><input type="checkbox" /><span>I picked the spot (and a second one nearby)</span></label></li>
+          <li><label><input type="checkbox" /><span>Confirmed the day before</span></label></li>
+          <li><label><input type="checkbox" /><span>Hug with some oomph, touch in the first 5 minutes</span></label></li>
+          <li><label><input type="checkbox" /><span>Make her the main character. Eye contact, flirt</span></label></li>
+          <li><label><input type="checkbox" /><span>Make the move. Don't wait for a yes</span></label></li>
+          <li><label><input type="checkbox" /><span>Text the next day and set date two</span></label></li>
+        </ul>
+        <p class="fp-ready" id="fpReady" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===== Close ===== -->
+    <section class="pc-section">
+      <div class="pc-container">
+        <div class="fp-card fp-cta">
+          <p class="pc-eyebrow">Still getting ghosted after first dates?</p>
+          <h2 class="pc-h2" style="margin-top:0.4rem">Tell me what's happening.</h2>
+          <p class="pc-body">Go back to our DMs and tell me how your last date went. I read these.</p>
+          <a class="btn btn-primary" href="https://ig.me/m/seanwavy">Back to my DMs</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="padding:2rem 1rem; text-align:center; color:#f9fafb; font-size:0.8rem;">
+    &copy; <span id="year"></span> ELVYN
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll(".fp-tab"));
+      var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+      var meter = document.getElementById("fpMeter");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var current = 0;
+
+      function playPhone() {
+        var items = document.querySelectorAll("#fpPhone .fp-msg, #fpPhone .fp-gap");
+        items.forEach(function (el, i) {
+          if (reduce) { el.classList.add("is-in"); return; }
+          el.classList.remove("is-in");
+          setTimeout(function () { el.classList.add("is-in"); }, 250 + i * 450);
+        });
+      }
+      function playRing() {
+        var ring = document.getElementById("fpRing");
+        ring.classList.remove("is-in");
+        setTimeout(function () { ring.classList.add("is-in"); }, 80);
+      }
+      function show(i, focus) {
+        current = i;
+        tabs.forEach(function (t, j) {
+          var on = j === i;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+          t.classList.toggle("is-done", j < i);
+          panels[j].hidden = !on;
+        });
+        meter.style.width = ((i + 1) / tabs.length * 100) + "%";
+        tabs[i].scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
+        if (focus) tabs[i].focus();
+        if (i === 0) playPhone();
+        if (i === 2) playRing();
+        if (window.gtag) gtag("event", "plan_step", { step: i + 1 });
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () { show(i); });
+        t.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight") { e.preventDefault(); show(Math.min(i + 1, tabs.length - 1), true); }
+          if (e.key === "ArrowLeft") { e.preventDefault(); show(Math.max(i - 1, 0), true); }
+        });
+      });
+      document.querySelectorAll("[data-go]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var n = Math.max(0, Math.min(tabs.length - 1, current + Number(b.getAttribute("data-go"))));
+          show(n);
+          document.getElementById("plan").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        });
+      });
+
+      // Play the texting demo once it scrolls into view
+      if ("IntersectionObserver" in window && !reduce) {
+        var seen = false;
+        new IntersectionObserver(function (es, o) {
+          if (es[0].isIntersecting && !seen) { seen = true; playPhone(); o.disconnect(); }
+        }, { threshold: 0.4 }).observe(document.getElementById("fpPhone"));
+      } else { playPhone(); }
+
+      // Checklist, remembered on this phone
+      var key = "elvyn-plan-check";
+      var boxes = Array.prototype.slice.call(document.querySelectorAll("#fpCheck input"));
+      var ready = document.getElementById("fpReady");
+      var saved = [];
+      try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) {}
+      function update() {
+        var n = boxes.filter(function (b) { return b.checked; }).length;
+        ready.textContent = n === boxes.length ? "You're ready. Go get the second date." : n + " of " + boxes.length + " done";
+        try { localStorage.setItem(key, JSON.stringify(boxes.map(function (b) { return b.checked; }))); } catch (e) {}
+      }
+      boxes.forEach(function (b, i) { b.checked = !!saved[i]; b.addEventListener("change", update); });
+      update();
+    })();
+  </script>
+</body>
+</html>
