@@ -1258,7 +1258,7 @@ $("personBack").onclick = () => { $("peopleErr").textContent = ""; showPeopleLis
 $("personAdd").onclick = () => editPerson(null);
 $("peopleSearch").oninput = renderPeople; $("peopleFilter").onchange = renderPeople;
 
-// ---------- Links (saved in the hub as note call-links; these are the defaults) ----------
+// ---------- Links (hub note sean-links, a JSON list of {group, label, url}; these are the fallback) ----------
 const DEFAULT_LINKS = [
   ["Payment", "3-month 1:1 mentorship ($3,000)", "https://buy.stripe.com/dRm3cu9oKbc02iv6bhbQY0f"],
   ["Payment", "3-month group ($1,200)", "https://buy.stripe.com/8x26oG30m1Bq5uH6bhbQY0h"],
@@ -1273,9 +1273,9 @@ let links = DEFAULT_LINKS;
 async function loadLinks() {
   if (!LS.get("hubKey")) return;
   try {
-    const j = await hub("/search?q=call-links&limit=5");
-    const n = (j.notes || []).find((x) => x.slug === "call-links" && x.status === "active");
-    if (n) links = JSON.parse(n.body);
+    const j = await hub("/list?kind=links&limit=5");
+    const n = (j.notes || []).find((x) => x.slug === "sean-links") || (j.notes || [])[0];
+    if (n) { const arr = JSON.parse(n.body); links = arr.map((x) => Array.isArray(x) ? x : [x.group, x.label, x.url]).filter((x) => x[2]); }
   } catch (e) { console.error(e); }
 }
 function renderLinks() {
@@ -1299,7 +1299,7 @@ $("linksSave").onclick = async () => {
   if (!LS.get("hubKey")) { $("linksErr").textContent = "Add your hub key in Settings to save links."; return; }
   $("linksErr").textContent = "Saving...";
   try {
-    await hub("/save", { slug: "call-links", kind: "links", topic: "sales-calls", tags: ["links"], title: "call-links: links on the call page", body: JSON.stringify(next, null, 1) });
+    await hub("/save", { slug: "sean-links", kind: "links", topic: "links", tags: ["links"], title: "Sean's links (payment, booking, free)", body: JSON.stringify(next.map(([group, label, url]) => ({ group, label, url })), null, 1) });
     links = next; $("linksErr").textContent = "Saved."; $("linksEdit").hidden = true; $("linksList").hidden = false; $("linksSave").hidden = true; $("linksEditBtn").hidden = false; renderLinks();
   } catch (e) { $("linksErr").textContent = e.message; }
 };
