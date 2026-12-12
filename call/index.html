@@ -27,7 +27,7 @@
   header button { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
   header .status { white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
   header .brand { font-weight: 750; letter-spacing: .06em; margin-right: 6px; }
-  header .name { width: 180px; }
+  header .name { width: 190px; border-color: #4a3f22; font-weight: 600; }
   header .spacer { flex: 1; }
   .status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: #555; display: inline-block; }
@@ -64,6 +64,16 @@
   @keyframes flash { from { background: rgba(232,196,107,.18);} to { background: transparent; } }
   .price { font-size: 13px; color: var(--muted); margin-top: 8px; }
 
+  #readyBox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; margin-bottom: 14px; }
+  #readyBox .rh { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  #readyBox .rr { display: grid; grid-template-columns: 22px 170px 1fr; gap: 8px; align-items: center; padding: 5px 0; font-size: 15px; }
+  #readyBox .rr .ic { font-weight: 700; }
+  #readyBox .rr.ok .ic { color: #5fd38a; } #readyBox .rr.bad .ic { color: var(--warn); } #readyBox .rr.wait .ic { color: var(--muted); }
+  #readyBox .rr .note { color: var(--muted); font-size: 13px; }
+  #readyBox .meter { height: 6px; background: #2a2e37; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  #readyBox .meter i { display: block; height: 100%; width: 0; background: #5fd38a; transition: width .08s; }
+  #readyBox .rf { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  button.golive { background: #1f9d55; border-color: #1f9d55; color: #fff; font-weight: 700; }
   #closeBox { background: #1d1a12; border: 1px solid #6b5a2a; border-radius: 14px; padding: 16px 22px; margin-bottom: 14px; }
   #closeBox[data-status="yes"] { background: #13201a; border-color: #2f6b45; }
   #closeBox[data-status="objection"], #closeBox[data-status="no"] { background: #22161a; border-color: #6b302a; }
@@ -101,8 +111,9 @@
 <body>
 <header>
   <span class="brand">ELVYN</span>
-  <input id="prospectName" class="name" placeholder="His name">
-  <button id="startBtn" class="primary">Start listening</button>
+  <input id="prospectName" class="name" placeholder="Type his name" title="Type his name before the call. What you type is always used.">
+  <button id="startBtn" class="primary" title="Connects to the Meet tab and your mic and checks everything, without starting the call">Get ready</button>
+  <button id="cancelBtn" hidden>Cancel</button>
   <span class="status"><span id="dot" class="dot"></span><span id="statusText">Not listening</span></span>
   <span id="timer" class="timer"></span>
   <span id="qCount" class="timer" style="min-width:auto"></span>
@@ -124,6 +135,11 @@
     <div id="notes"></div>
   </section>
   <section class="col">
+    <div id="readyBox" hidden>
+      <div class="rh">System check</div>
+      <div id="readyRows"></div>
+      <div class="rf">When he joins and you're about to start talking, press <b>Go live</b>. Nothing is transcribed or recorded until then.</div>
+    </div>
     <div id="closeBox" hidden>
       <div class="cl" id="closeStatus"></div>
       <div class="ch" id="closeHeard"></div>
@@ -220,7 +236,8 @@ let lastAnalyzedCount = 0, lastAnalyzedAt = 0, inFlight = false, rerun = false;
 let rev = 0, lastFinalAt = 0;      // rev bumps on every new piece of speech
 let closeMode = false, closeStartLine = 0, closeRev = 0, closeInFlight = false, closeRerun = false, closeState = null;
 let startedAt = 0, timerInt = null, loopInt = null;
-let capture = { streams: [], sockets: [], recorders: [], keepalives: [], recog: null, running: false };
+let capture = { streams: [], sockets: [], recorders: [], keepalives: [], feeds: [], recog: null, running: false };
+let phase = "idle"; // idle -> ready (connected, checking, nothing sent) -> live
 let video = null; // { rec, chunks, mime, ctx, name }
 
 // ---------- Program + voice (from Sean's hub: 3-month 1:1 mentorship) ----------
@@ -550,12 +567,19 @@ async function openDeepgram(stream, who) {
     if (d.is_final) addFinal(who, alt.transcript);
     else { interim[who] = alt.transcript; renderTranscript(); }
   };
-  ws.onclose = () => { if (capture.running) setStatus(`Lost ${who === "you" ? "your mic" : "his audio"} stream. Stop and start again.`, ""); };
-  const rec = new MediaRecorder(new MediaStream(stream.getAudioTracks()), { mimeType: "audio/webm;codecs=opus" });
-  rec.ondataavailable = (e) => { if (e.data.size && ws.readyState === 1) ws.send(e.data); };
-  rec.start(250);
-  capture.recorders.push(rec);
-  capture.keepalives.push(setInterval(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ type: "KeepAlive" })); }, 8000));
+  ws.onclose = () => { if (phase !== "idle") { setStatus(`Lost ${who === "you" ? "your mic" : "his audio"} connection. Press Stop/Cancel and Get ready again.`, ""); markRow(who === "you" ? "dgYou" : "dgHim", "bad", "Disconnected"); } };
+  ws.send(JSON.stringify({ type: "KeepAlive" }));
+  capture.keepalives.push(setInterval(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ type: "KeepAlive" })); }, 5000));
+  capture.feeds.push({ ws, stream });
+}
+// Go live: start sending audio. Each recorder starts fresh so Deepgram gets a clean stream header.
+function feedDeepgram() {
+  for (const { ws, stream } of capture.feeds) {
+    const rec = new MediaRecorder(new MediaStream(stream.getAudioTracks()), { mimeType: "audio/webm;codecs=opus" });
+    rec.ondataavailable = (e) => { if (e.data.size && ws.readyState === 1) ws.send(e.data); };
+    rec.start(250);
+    capture.recorders.push(rec);
+  }
 }
 
 async function startDeepgram() {
@@ -570,13 +594,22 @@ async function startDeepgram() {
   disp.getVideoTracks().forEach((t) => (t.onended = () => stopListening()));
   const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
   capture.streams.push(mic);
-  await openDeepgram(disp, "him");
-  await openDeepgram(mic, "you");
-  $("sources").textContent = "His audio: Meet tab · Your audio: mic";
-  if (LS.get("recordVideo", "on") === "on") startVideo(disp, mic);
+  capture.disp = disp; capture.mic = mic;
+  meter(disp, "lvHim", "him"); meter(mic, "lvYou", "you");
+  markRow("tab", "ok", "Meet tab shared with audio"); markRow("mic", "ok", "Mic on");
+  try { await openDeepgram(disp, "him"); markRow("dgHim", "ok", "Connected"); } catch (e) { markRow("dgHim", "bad", e.message); throw e; }
+  try { await openDeepgram(mic, "you"); markRow("dgYou", "ok", "Connected"); } catch (e) { markRow("dgYou", "bad", e.message); throw e; }
+  $("sources").textContent = "His audio: Meet tab · Your audio: mic · ready";
 }
 
 // ---------- Listening: free browser mic (no speaker labels) ----------
+async function prepareBrowser() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) throw new Error("This browser can't do free listening. Use Chrome, or add a Deepgram key.");
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+  capture.streams.push(mic); meter(mic, "lvYou", "you");
+  markRow("mic", "ok", "Mic on (free mode: play the call out loud)");
+}
 function startBrowser() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) throw new Error("This browser can't do free listening. Use Chrome, or add a Deepgram key.");
@@ -596,20 +629,94 @@ function startBrowser() {
   $("sources").textContent = "Laptop mic (play the call out loud, no headphones)";
 }
 
-async function startListening() {
+// ---------- Get ready (connect + check) -> Go live ----------
+const ROWS = {
+  name: "His name", tab: "His audio (Meet tab)", lvHim: "Hearing him", mic: "Your mic", lvYou: "Hearing you",
+  dgHim: "Speech-to-text: him", dgYou: "Speech-to-text: you", claude: "Claude (writes the script)", hub: "Hub + playbook", video: "Video recording",
+};
+function markRow(id, state, note) {
+  let row = document.getElementById("rr-" + id);
+  if (!row) return;
+  row.className = "rr " + state;
+  row.querySelector(".ic").textContent = state === "ok" ? "✓" : state === "bad" ? "✗" : "…";
+  if (note !== undefined) row.querySelector(".note").innerHTML = note;
+}
+function buildRows(mode) {
+  const ids = mode === "deepgram" ? ["name", "tab", "lvHim", "dgHim", "mic", "lvYou", "dgYou", "claude", "hub", "video"] : ["name", "mic", "lvYou", "claude", "hub"];
+  $("readyRows").innerHTML = ids.map((id) => `<div class="rr wait" id="rr-${id}"><span class="ic">…</span><span>${ROWS[id]}</span><span class="note">${id.startsWith("lv") ? '<div class="meter"><i></i></div>' : "Checking..."}</span></div>`).join("");
+}
+// Live sound meter so Sean can see both sides are coming through before he goes live.
+function meter(stream, rowId, who) {
   try {
-    capture.running = true;
-    loadPlaybook();
-    if ((LS.get("mode") || "deepgram") === "deepgram") await startDeepgram(); else startBrowser();
-    startedAt = startedAt || Date.now();
-    timerInt = setInterval(() => { const s = Math.floor((Date.now() - startedAt) / 1000); $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
-    loopInt = setInterval(loopTick, 1000);
-    $("startBtn").textContent = "Stop"; $("startBtn").className = "stop";
-    setStatus("Listening", "live");
+    const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 512;
+    ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(an);
+    capture.meterCtx = capture.meterCtx || []; capture.meterCtx.push(ctx);
+    const buf = new Uint8Array(an.fftSize); let heard = false;
+    markRow(rowId, "wait", `<div class="meter"><i></i></div>${who === "him" ? "No sound yet. That's fine until he joins." : "Say something to test."}`);
+    const tick = () => {
+      if (phase === "idle") return;
+      an.getByteTimeDomainData(buf);
+      let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
+      const lvl = Math.min(1, Math.sqrt(sum / buf.length) / 30);
+      const bar = document.querySelector(`#rr-${rowId} .meter i`); if (bar) bar.style.width = Math.round(lvl * 100) + "%";
+      if (!heard && lvl > 0.15) { heard = true; markRow(rowId, "ok", `<div class="meter"><i></i></div>${who === "him" ? "Coming through" : "Coming through"}`); }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  } catch (e) { console.error(e); }
+}
+async function checkClaude() {
+  const c = getClient();
+  if (!c) { markRow("claude", "bad", "No Anthropic key. Add it in Settings."); return; }
+  try { await c.models.retrieve("claude-opus-5-5"); markRow("claude", "ok", "Key works"); }
+  catch (e) { markRow("claude", "bad", "Key rejected: " + esc((e?.message || "").slice(0, 80))); }
+}
+async function checkHub() {
+  if (!LS.get("hubKey")) { markRow("hub", "bad", "No hub key: calls won't save or learn. Add it in Settings."); return; }
+  await loadPlaybook();
+  markRow("hub", playbook ? "ok" : "bad", playbook ? "Connected, playbook loaded" : "Couldn't load the playbook");
+}
+
+function checkName() {
+  if (phase !== "ready") return;
+  const n = $("prospectName").value.trim();
+  markRow("name", n ? "ok" : "wait", n ? esc(n) : "Type it in the box at the top left (optional, it will also pick it up if he says it)");
+}
+async function getReady() {
+  const mode = LS.get("mode") || "deepgram";
+  phase = "ready"; capture.running = false;
+  buildRows(mode); $("readyBox").hidden = false; $("cancelBtn").hidden = false;
+  $("startBtn").disabled = true; $("startBtn").textContent = "Getting ready...";
+  checkClaude(); checkHub(); checkName();
+  if (mode === "deepgram") markRow("video", LS.get("recordVideo", "on") === "on" ? "ok" : "wait", LS.get("recordVideo", "on") === "on" ? "Starts when you go live" : "Off (Settings)");
+  try {
+    if (mode === "deepgram") await startDeepgram(); else await prepareBrowser();
+    $("startBtn").disabled = false; $("startBtn").textContent = "Go live"; $("startBtn").className = "golive";
+    $("startBtn").title = "Press when he joins and you're about to start talking";
+    setStatus("Ready. Press Go live when he joins.", "think");
   } catch (e) {
+    const msg = e.message || String(e);
     stopListening(true);
-    setStatus(e.message || String(e), "");
+    $("readyBox").hidden = false; // keep the check visible so he sees what failed
+    setStatus(msg, "");
   }
+}
+
+function goLive() {
+  const mode = LS.get("mode") || "deepgram";
+  phase = "live"; capture.running = true;
+  if (mode === "deepgram") {
+    feedDeepgram();
+    $("sources").textContent = "His audio: Meet tab · Your audio: mic";
+    if (LS.get("recordVideo", "on") === "on" && capture.disp) startVideo(capture.disp, capture.mic);
+  } else startBrowser();
+  loadPlaybook();
+  startedAt = startedAt || Date.now();
+  timerInt = setInterval(() => { const s = Math.floor((Date.now() - startedAt) / 1000); $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+  loopInt = setInterval(loopTick, 1000);
+  $("readyBox").hidden = true; $("cancelBtn").hidden = true;
+  $("startBtn").textContent = "Stop"; $("startBtn").className = "stop"; $("startBtn").title = "End the call";
+  setStatus("Listening", "live");
 }
 
 // ---------- Video: record the Meet tab (picture + both voices), saved to Downloads at Stop ----------
@@ -648,17 +755,22 @@ function finishVideo() {
 }
 
 function stopListening(silent = false) {
+  const wasLive = phase === "live";
   capture.running = false;
   capture.recorders.forEach((r) => { try { r.stop(); } catch {} });
   capture.sockets.forEach((s) => { try { s.send(JSON.stringify({ type: "CloseStream" })); s.close(); } catch {} });
   finishVideo();
   capture.streams.forEach((st) => st.getTracks().forEach((t) => t.stop()));
+  (capture.meterCtx || []).forEach((c) => { try { c.close(); } catch {} });
   capture.keepalives.forEach(clearInterval);
   if (capture.recog) { try { capture.recog.stop(); } catch {} }
-  capture = { streams: [], sockets: [], recorders: [], keepalives: [], recog: null, running: false };
+  capture = { streams: [], sockets: [], recorders: [], keepalives: [], feeds: [], recog: null, running: false };
   clearInterval(timerInt); clearInterval(loopInt);
-  $("startBtn").textContent = "Start listening"; $("startBtn").className = "primary";
-  if (!silent) { setStatus("Stopped. Click Save call to log how it ended.", ""); analyze(true); }
+  phase = "idle"; $("readyBox").hidden = true; $("cancelBtn").hidden = true;
+  $("startBtn").disabled = false; $("startBtn").textContent = "Get ready"; $("startBtn").className = "primary";
+  $("startBtn").title = "Connects to the Meet tab and your mic and checks everything, without starting the call";
+  if (!silent && wasLive) { setStatus("Stopped. Click Save call to log how it ended.", ""); analyze(true); }
+  else if (!silent) setStatus("Cancelled", "");
 }
 
 // ---------- Session save/restore (survives a refresh) ----------
@@ -685,7 +797,8 @@ $("settingsSave").onclick = () => {
   LS.set("hubKey", $("hubKey").value.trim()); LS.set("recordVideo", $("recordVideo").value); loadPlaybook();
   $("settings").close(); renderPitch(); setStatus("Saved", "");
 };
-$("startBtn").onclick = () => (capture.running ? stopListening() : startListening());
+$("startBtn").onclick = () => (phase === "idle" ? getReady() : phase === "ready" ? goLive() : stopListening());
+$("cancelBtn").onclick = () => stopListening();
 $("updateBtn").onclick = () => (closeMode ? (closeRev = -1, checkClose()) : analyze(true));
 $("priceBtn").onclick = () => setCloseMode(!closeMode);
 $("pasteBtn").onclick = () => $("paste").showModal();
@@ -734,7 +847,7 @@ function confirmClear() {
   if (Date.now() - clearArmed < 3000) return true;
   clearArmed = Date.now(); setStatus("Click New call again to clear this call", ""); return false;
 }
-$("prospectName").addEventListener("input", () => { renderTranscript(); saveSession(); });
+$("prospectName").addEventListener("input", () => { renderTranscript(); saveSession(); checkName(); });
 
 // ---------- Hub: save calls, learn a playbook ----------
 const HUB = "https://elvyn-hub.elvyn-dms.workers.dev";
@@ -861,7 +974,7 @@ $("pbView").onclick = () => { $("pbText").textContent = playbook || "No playbook
 $("pbClose").onclick = () => $("pbDialog").close();
 $("pbRebuild").onclick = async () => { $("pbText").textContent = "Relearning..."; try { await rebuildPlaybook(); $("pbText").textContent = playbook; } catch (e) { $("pbText").textContent = e.message; } };
 
-window.addEventListener("beforeunload", (e) => { if (video || capture.running) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", (e) => { if (video || phase !== "idle") { e.preventDefault(); e.returnValue = ""; } });
 
 // ---------- Boot ----------
 loadSession();
