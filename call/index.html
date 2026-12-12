@@ -1104,7 +1104,7 @@ function briefText(c) {
   const out = [`Name: ${c.name || ""}`, c.start ? `Booked: ${new Date(c.start).toLocaleString()} (${c.event || "call"})` : ""];
   const wants = a["What they want fixed"];
   if (wants) out.push(`What he wants to work on (his words, from the application): ${wants}`);
-  for (const k of ["Age", "How soon they can commit", "Budget", "Comfortable on camera"]) if (a[k]) out.push(`${k}: ${a[k]}`);
+  for (const k of ["Age", "Work", "How soon they can commit", "Budget", "Comfortable on camera"]) if (a[k]) out.push(`${k}: ${a[k]}`);
   if (c.ig) out.push(`Instagram: @${c.ig}`);
   (c.answers || []).forEach((x) => x.a && out.push(`Calendly "${x.q}": ${x.a}`));
   if (c.dm) {
@@ -1121,7 +1121,7 @@ function renderBrief() {
   const c = brief, a = appFields(c.application);
   const wants = a["What they want fixed"] || (c.answers || []).map((x) => x.a).filter(Boolean)[0] || "";
   const rows = [["Booked", c.start ? `${new Date(c.start).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}, ${fmtTime(c.start)}` : ""],
-    ["Age", a["Age"]], ["Ready to start", a["How soon they can commit"]], ["Budget", a["Budget"]], ["Camera", a["Comfortable on camera"]]]
+    ["Age", a["Age"]], ["Work", a["Work"]], ["Ready to start", a["How soon they can commit"]], ["Budget", a["Budget"]], ["Camera", a["Comfortable on camera"]]]
     .concat((c.answers || []).filter((x) => x.a && x.a !== wants).map((x) => [x.q, x.a]));
   if (c.dm?.facts) rows.push(["From DMs", c.dm.facts]);
   const links = [c.ig ? `<a href="https://instagram.com/${encodeURIComponent(c.ig)}" target="_blank" rel="noopener">@${esc(c.ig)}</a>` : "",
