@@ -138,6 +138,11 @@
   .pst.client { border-color: #2f6b45; color: #7ee2a0; } .pst.paying { border-color: #6b5a2a; color: var(--accent); } .pst.booked { border-color: #2c4a6b; color: var(--him); }
   #personForm { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } #personForm .full { grid-column: 1 / -1; }
   #personCalls { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  #linksDlg { width: min(720px, 96vw); }
+  .lg { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 14px 0 4px; }
+  .lrow { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .lrow b { font-weight: 600; } .lrow small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 470px; }
+  .lrow button, .lrow a.btn { padding: 4px 10px; font-size: 13px; } .lrow a.btn { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -156,6 +161,7 @@
   <button id="pasteBtn" title="Paste a transcript (Fathom, notes) instead of listening">Paste transcript</button>
   <button id="saveBtn" title="Save this call and its outcome to your hub, then update the playbook">Save call</button>
   <button id="pastBtn" title="Past calls: update outcomes (e.g. he paid later)">Past calls</button>
+  <button id="linksBtn" title="Payment, booking and community links, ready to copy">Links</button>
   <button id="peopleBtn" title="Everyone: leads, clients, emails, payments and every call">People</button>
   <span id="pbBadge" class="status" title="Your playbook, learned from past calls"></span>
   <button id="copyBtn" title="Copy his notes and the transcript">Copy recap</button>
@@ -248,6 +254,18 @@
   </div>
   <p class="err" id="peopleErr"></p>
   <div class="row"><button id="personBack" hidden>Back to list</button><button id="personSave" class="primary" hidden>Save</button><button id="peopleClose">Close</button></div>
+</dialog>
+
+<dialog id="linksDlg">
+  <h3>Links</h3>
+  <p class="help">Click Copy and paste it in the Meet chat or WhatsApp.</p>
+  <div id="linksList"></div>
+  <div id="linksEdit" hidden>
+    <label>One link per line: Group | Label | URL</label>
+    <textarea id="linksText" style="min-height:260px;font-size:13px"></textarea>
+  </div>
+  <p class="err" id="linksErr"></p>
+  <div class="row"><button id="linksEditBtn">Edit links</button><button id="linksSave" class="primary" hidden>Save links</button><button id="linksClose">Close</button></div>
 </dialog>
 
 <dialog id="past">
@@ -1239,6 +1257,52 @@ $("peopleClose").onclick = () => $("peopleDlg").close();
 $("personBack").onclick = () => { $("peopleErr").textContent = ""; showPeopleList(); };
 $("personAdd").onclick = () => editPerson(null);
 $("peopleSearch").oninput = renderPeople; $("peopleFilter").onchange = renderPeople;
+
+// ---------- Links (hub note sean-links, a JSON list of {group, label, url}; these are the fallback) ----------
+const DEFAULT_LINKS = [
+  ["Payment", "3-month 1:1 mentorship ($3,000)", "https://buy.stripe.com/dRm3cu9oKbc02iv6bhbQY0f"],
+  ["Payment", "3-month group ($1,200)", "https://buy.stripe.com/8x26oG30m1Bq5uH6bhbQY0h"],
+  ["Payment", "One-hour 1:1 call", "https://buy.stripe.com/5kQ00idF00xm5uH2Z5bQY0i"],
+  ["Booking", "Calendly: 1:1 coaching call", "https://calendly.com/elvynlabs/1-1-coaching-call"],
+  ["After they pay", "Client intake form", "https://docs.google.com/forms/d/e/1FAIpQLSetjEvCF9-4gGf1CYlcEYzkeFRqhZaUwRlWauu7c7jIPr0c2A/viewform"],
+  ["Free", "Skool community (ELVYN Dating Lab)", "https://www.skool.com/elvyn-dating-lab-2700"],
+  ["Free", "Invite page", "https://elvynlabs.com/invite"],
+  ["Site", "Application (elvynlabs.com)", "https://elvynlabs.com/#apply"],
+];
+let links = DEFAULT_LINKS;
+async function loadLinks() {
+  if (!LS.get("hubKey")) return;
+  try {
+    const j = await hub("/list?kind=links&limit=5");
+    const n = (j.notes || []).find((x) => x.slug === "sean-links") || (j.notes || [])[0];
+    if (n) { const arr = JSON.parse(n.body); links = arr.map((x) => Array.isArray(x) ? x : [x.group, x.label, x.url]).filter((x) => x[2]); }
+  } catch (e) { console.error(e); }
+}
+function renderLinks() {
+  let h = "", g = "";
+  links.forEach(([group, label, url], i) => {
+    if (group !== g) { g = group; h += `<div class="lg">${esc(group)}</div>`; }
+    h += `<div class="lrow"><span><b>${esc(label)}</b><small>${esc(url)}</small></span><button data-i="${i}">Copy</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open</a></div>`;
+  });
+  $("linksList").innerHTML = h;
+  $("linksList").querySelectorAll("button[data-i]").forEach((b) => (b.onclick = async () => {
+    try { await navigator.clipboard.writeText(links[+b.dataset.i][2]); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); }
+    catch { b.textContent = "Select it"; }
+  }));
+}
+$("linksBtn").onclick = async () => { $("linksErr").textContent = ""; $("linksEdit").hidden = true; $("linksList").hidden = false; $("linksSave").hidden = true; $("linksEditBtn").hidden = false; renderLinks(); $("linksDlg").showModal(); await loadLinks(); renderLinks(); };
+$("linksClose").onclick = () => $("linksDlg").close();
+$("linksEditBtn").onclick = () => { $("linksText").value = links.map((l) => l.join(" | ")).join("\n"); $("linksEdit").hidden = false; $("linksList").hidden = true; $("linksSave").hidden = false; $("linksEditBtn").hidden = true; };
+$("linksSave").onclick = async () => {
+  const next = $("linksText").value.split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((x) => x.length >= 3 && /^https?:\/\//.test(x[2])).map((x) => [x[0], x[1], x.slice(2).join("|")]);
+  if (!next.length) { $("linksErr").textContent = "Each line needs: Group | Label | URL"; return; }
+  if (!LS.get("hubKey")) { $("linksErr").textContent = "Add your hub key in Settings to save links."; return; }
+  $("linksErr").textContent = "Saving...";
+  try {
+    await hub("/save", { slug: "sean-links", kind: "links", topic: "links", tags: ["links"], title: "Sean's links (payment, booking, free)", body: JSON.stringify(next.map(([group, label, url]) => ({ group, label, url })), null, 1) });
+    links = next; $("linksErr").textContent = "Saved."; $("linksEdit").hidden = true; $("linksList").hidden = false; $("linksSave").hidden = true; $("linksEditBtn").hidden = false; renderLinks();
+  } catch (e) { $("linksErr").textContent = e.message; }
+};
 
 window.addEventListener("beforeunload", (e) => { if (video || phase !== "idle") { e.preventDefault(); e.returnValue = ""; } });
 
