@@ -414,6 +414,9 @@
         data.stage = stage;
         fetch(PIPELINE_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) })
           .catch(function () {});
+        // Sean's hub: keeps the application so his call page can show it before the call
+        fetch("https://elvyn-hub.elvyn-dms.workers.dev/apply", { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) })
+          .catch(function () {});
       }
       var form = document.getElementById("apply-form");
       var steps = Array.prototype.slice.call(form.querySelectorAll(".pc-step"));
