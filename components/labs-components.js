@@ -4,7 +4,7 @@ class LabsProductHeader extends HTMLElement {
       <header>
         <div class="product-nav">
           <a href="/" class="product-nav-brand">
-            <img src="/images/Elvyn new logo.PNG" alt="ELVYN Labs" class="product-nav-logo" />
+            <img src="/images/elvyn-icon.png" alt="ELVYN Labs" class="product-nav-logo" />
             <span class="product-nav-name">ELVYN <span>Labs</span></span>
           </a>
           <div style="display:flex;align-items:center;gap:0.85rem;">
