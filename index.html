@@ -64,6 +64,11 @@
     .pc-reviews-sec .pc-carousel { margin-top: 0; }
     .pc-not-ready { margin-top: 2rem; text-align: center; }
     .pc-not-ready p { margin-bottom: 0.9rem; }
+    .ww-sys-sec { padding: 1rem 0 0.5rem; }
+    .ww-sys-sec + .pc-apply { padding-top: 1.5rem; }
+    .ww-sys-sec { border-top: 0; }
+    .ww-sys-sec .ww-sys { margin: 1.4rem auto 0; padding: 0 0 0.4rem; }
+    .ww-sys-nav { display: flex; justify-content: center; margin-top: 0.9rem; }
     .pc-phone-row { display: flex; gap: 0.5rem; }
     .pc-swipe { background: none; border: 0; color: #f9fafb; font: inherit; font-size: 0.95rem; letter-spacing: 0.04em; opacity: 0.8; cursor: pointer; padding: 0.4rem 0.8rem; transition: opacity 0.3s ease; }
     .pc-swipe:hover { opacity: 1; }
@@ -96,6 +101,22 @@
     <section class="pc-section pc-hero">
       <div class="pc-container">
          <img src="/images/elvyn-logo-arrow.png" alt="ELVYN" class="pc-hero-banner" width="1636" height="289" />
+      </div>
+    </section>
+
+    <!-- ===== The ELVYN System (swipeable) ===== -->
+    <section class="pc-section ww-sys-sec">
+      <div class="pc-container">
+        <h2 class="pc-h2">THE ELVYN <span class="pc-accent">SYSTEM</span></h2>
+        <p class="pc-body"><strong>3 months, one on one.</strong> No course. No 50 modules. One call a week and you text me when needed. I find your leak on the first call and we fix it.</p>
+        <ol class="ww-sys" tabindex="0" aria-label="The ELVYN System, 5 steps">
+          <li><span class="ww-num">1</span><h3>Find the leak</h3><p>We go through your real texts, dates and profile. Most guys have one or two leaks, not twenty.</p></li>
+          <li><span class="ww-num">2</span><h3>Fix the first impression</h3><p>Instagram, Hinge and Bumble reviewed, so the right women say yes.</p></li>
+          <li><span class="ww-num">3</span><h3>Text with tension</h3><p>Send me a real thread. I show you how to build tension and get her off the phone and onto the actual date.</p></li>
+          <li><span class="ww-num">4</span><h3>Lead the date</h3><p>Where to go, how to lead it, when to make the move. After, we go over what happened.</p></li>
+          <li><span class="ww-num">5</span><h3>Make it who you are</h3><p>A weekly assignment, so this becomes who you are, not something you think about.</p></li>
+        </ol>
+        <div class="ww-sys-nav"><button type="button" class="pc-swipe ww-sys-next" aria-label="Next step"><span class="pc-swipe-touch">Swipe</span><span class="pc-swipe-mouse">Next</span> &rarr;</button></div>
       </div>
     </section>
 
@@ -403,6 +424,23 @@
       });
     });
 
+    // ELVYN System cards: swipe on phones, Next button on desktop
+    (function () {
+      var track = document.querySelector(".ww-sys");
+      var btn = document.querySelector(".ww-sys-next");
+      if (!track || !btn) return;
+      var cards = track.children;
+      function step() { return cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth; }
+      function atEnd() { return track.scrollLeft + track.clientWidth >= track.scrollWidth - 4; }
+      btn.addEventListener("click", function () {
+        track.scrollBy({ left: step(), behavior: reduceMotion.matches ? "auto" : "smooth" });
+      });
+      function update() { btn.classList.toggle("is-done", atEnd()); }
+      track.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      update();
+    })();
+
     // Reviews carousel: swipe or use the arrows, one message at a time
     (function () {
       var track = document.querySelector(".pc-reviews");
@@ -415,7 +453,7 @@
         track.scrollTo({ left: i * track.clientWidth, behavior: reduceMotion.matches ? "auto" : "smooth" });
       }
       document.querySelector(".pc-next-review").addEventListener("click", function () { go(index() + 1); });
-      var swipe = document.querySelector(".pc-swipe");
+      var swipe = document.querySelector(".pc-next-review");
       track.addEventListener("scroll", function () {
         count.textContent = (index() + 1) + " / " + slides.length;
         if (swipe) swipe.classList.toggle("is-done", index() === slides.length - 1);
