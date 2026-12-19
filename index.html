@@ -65,7 +65,9 @@
     .pc-not-ready { margin-top: 2rem; text-align: center; }
     .pc-not-ready p { margin-bottom: 0.9rem; }
     .pc-phone-row { display: flex; gap: 0.5rem; }
-    .pc-rev-bar { display: block; flex: 0 1 9rem; width: 9rem; margin: 0; }
+    .pc-swipe { background: none; border: 0; color: #f9fafb; font: inherit; font-size: 0.95rem; letter-spacing: 0.04em; opacity: 0.8; cursor: pointer; padding: 0.4rem 0.8rem; transition: opacity 0.3s ease; }
+    .pc-swipe:hover { opacity: 1; }
+    .pc-swipe.is-done { opacity: 0; pointer-events: none; }
     .pc-phone-row .pc-cc { flex: 0 0 7.2rem; width: 7.2rem; padding-left: 0.6rem; padding-right: 0.4rem; }
     .pc-phone-row #q-phone { flex: 1; min-width: 0; }
     @media (max-width: 768px) { .pc-hero { padding-top: 4rem; padding-bottom: 1.5rem; } }
@@ -315,9 +317,8 @@
             <li class="pc-review"><img src="/images/reviews/r03.png?v=3" alt="Message from a man Sean helped" decoding="async" /></li>
           </ul>
           <div class="pc-carousel-nav">
-            <button type="button" class="pc-arrow pc-prev" aria-label="Previous message">&#8249;</button>
-            <span class="pc-progress pc-rev-bar" aria-hidden="true"><span class="pc-progress-fill" style="width:9.09%"></span></span><span class="pc-count pc-sr-only" aria-live="polite">1 / 11</span>
-            <button type="button" class="pc-arrow pc-next-review" aria-label="Next message">&#8250;</button>
+            <button type="button" class="pc-swipe pc-next-review" aria-label="Next message">Swipe &rarr;</button>
+            <span class="pc-count pc-sr-only" aria-live="polite">1 / 11</span>
           </div>
         </div>
         <div class="pc-cta pc-not-ready">
@@ -413,12 +414,11 @@
         i = (i + slides.length) % slides.length;
         track.scrollTo({ left: i * track.clientWidth, behavior: reduceMotion.matches ? "auto" : "smooth" });
       }
-      document.querySelector(".pc-prev").addEventListener("click", function () { go(index() - 1); });
       document.querySelector(".pc-next-review").addEventListener("click", function () { go(index() + 1); });
-      var revFill = document.querySelector(".pc-rev-bar .pc-progress-fill");
+      var swipe = document.querySelector(".pc-swipe");
       track.addEventListener("scroll", function () {
         count.textContent = (index() + 1) + " / " + slides.length;
-        if (revFill) revFill.style.width = ((index() + 1) / slides.length) * 100 + "%";
+        if (swipe) swipe.classList.toggle("is-done", index() === slides.length - 1);
       }, { passive: true });
       track.addEventListener("keydown", function (e) {
         if (e.key === "ArrowLeft") { e.preventDefault(); go(index() - 1); }
