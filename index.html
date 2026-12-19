@@ -152,7 +152,7 @@
             <label class="pc-q" for="q-email">Email<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="email" id="q-email" name="email" class="pc-input" autocomplete="email" inputmode="email"
                    autocapitalize="off" spellcheck="false" aria-describedby="q-email-err" />
-            <label class="pc-q pc-q-sub" for="q-phone">Phone number<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
+            <label class="pc-q pc-q-sub" for="q-phone">Phone number or WhatsApp<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="tel" id="q-phone" name="Phone" class="pc-input" autocomplete="tel" inputmode="tel" required aria-describedby="q-phone-hint q-email-err" />
             <p class="pc-hint" id="q-phone-hint">So I can text you before our call.</p>
             <label class="pc-choice pc-camera-confirm">
@@ -525,7 +525,7 @@
             message = "Use your real email so I can reach you.";
           } else if (field.type === "email" && step.querySelector("#q-phone") &&
                      step.querySelector("#q-phone").value.replace(/\D/g, "").length < 10) {
-            message = "Enter your phone number, with area code.";
+            message = "Enter your phone or WhatsApp number, with area or country code.";
           } else if (field.type === "email" && step.querySelector("#q-phone") && fakePhone(step.querySelector("#q-phone").value)) {
             message = "Enter your real phone number.";
           } else if (field.type === "email" && step.querySelector("#q-camera") && !step.querySelector("#q-camera").checked) {
