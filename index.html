@@ -152,12 +152,7 @@
             <label class="pc-q" for="q-instagram">Instagram handle<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="text" id="q-instagram" name="Instagram" class="pc-input" placeholder="@yourhandle"
                    autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="q-email-err" />
-            <p class="pc-ig-check" id="q-ig-check" hidden>
-              Make sure this is you: <a id="q-ig-link" href="#" target="_blank" rel="noopener"></a>
-            </p>
-            <label class="pc-choice pc-ig-confirm" id="q-ig-confirm" hidden>
-              <input type="checkbox" id="q-ig-ok" /> Yes, that's my profile
-            </label>
+            <p class="pc-hint">Type it exactly as it shows on your profile, so I can find you.</p>
             <label class="pc-q pc-q-sub" for="q-email">Email<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="email" id="q-email" name="email" class="pc-input" autocomplete="email" inputmode="email"
                    autocapitalize="off" spellcheck="false" aria-describedby="q-email-err" />
@@ -526,8 +521,6 @@
             message = "This one is required.";
           } else if (field.id === "q-instagram" && !/^[a-z0-9._]{1,30}$/.test(igHandle(value))) {
             message = "That doesn't look like an Instagram handle. Use just your username, like @yourname.";
-          } else if (field.id === "q-instagram" && !document.getElementById("q-ig-ok").checked) {
-            message = "Tap the link to check it's your profile, then tick the box.";
           } else if (field.type === "email" && field.validity.typeMismatch) {
             message = "That doesn't look like a valid email.";
           } else if (field.type === "email" && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(value)) {
@@ -564,24 +557,6 @@
           .replace(/^@+/, "")
           .replace(/\s+/g, "");
       }
-
-      // Show a link to the profile they typed so they can check it's really them
-      var igInput = document.getElementById("q-instagram");
-      var igCheck = document.getElementById("q-ig-check");
-      var igLink = document.getElementById("q-ig-link");
-      var igConfirm = document.getElementById("q-ig-confirm");
-      var igOk = document.getElementById("q-ig-ok");
-      igInput.addEventListener("input", function () {
-        var h = igHandle(igInput.value);
-        var show = /^[a-z0-9._]{1,30}$/.test(h);
-        igCheck.hidden = !show;
-        igConfirm.hidden = !show;
-        igOk.checked = false;
-        if (show) {
-          igLink.href = "https://www.instagram.com/" + h + "/";
-          igLink.textContent = "instagram.com/" + h;
-        }
-      });
 
       // Every question in order, with blanks marked, so the email reads cleanly
       function buildPayload() {
