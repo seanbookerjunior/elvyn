@@ -67,6 +67,8 @@
     .pc-phone-row { display: flex; gap: 0.5rem; }
     .pc-swipe { background: none; border: 0; color: #f9fafb; font: inherit; font-size: 0.95rem; letter-spacing: 0.04em; opacity: 0.8; cursor: pointer; padding: 0.4rem 0.8rem; transition: opacity 0.3s ease; }
     .pc-swipe:hover { opacity: 1; }
+    .pc-swipe-mouse { display: none; }
+    @media (hover: hover) and (pointer: fine) { .pc-swipe-touch { display: none; } .pc-swipe-mouse { display: inline; } .pc-swipe { border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 999px; padding: 0.5rem 1.2rem; } }
     .pc-swipe.is-done { opacity: 0; pointer-events: none; }
     .pc-phone-row .pc-cc { flex: 0 0 7.2rem; width: 7.2rem; padding-left: 0.6rem; padding-right: 0.4rem; }
     .pc-phone-row #q-phone { flex: 1; min-width: 0; }
@@ -304,15 +306,19 @@
       <div class="pc-container">
         <div class="pc-carousel" aria-roledescription="carousel" aria-label="Messages from men I've helped">
           <ul class="pc-reviews" tabindex="0">
-            <li class="pc-review"><img src="/images/reviews/r01.png?v=3" alt="Message from a man Sean helped" decoding="async" /></li>
-            <li class="pc-review"><img src="/images/reviews/r20.png?v=1" alt="Message from a man Sean helped" decoding="async" /></li>
-            <li class="pc-review"><img src="/images/reviews/r17.png?v=4" alt="Message from a man Sean helped" decoding="async" /></li>
             <li class="pc-review"><img src="/images/reviews/r02.png?v=8" alt="Message from a man Sean helped" decoding="async" /></li>
+            <li class="pc-review"><img src="/images/reviews/r20.png?v=1" alt="Message from a man Sean helped" decoding="async" /></li>
+            <li class="pc-review"><img src="/images/reviews/r01.png?v=3" alt="Message from a man Sean helped" decoding="async" /></li>
+            <li class="pc-review"><img src="/images/reviews/r17.png?v=4" alt="Message from a man Sean helped" decoding="async" /></li>
+            <li class="pc-review"><img src="/images/reviews/r19.png?v=6" alt="Message from a man Sean helped" decoding="async" /></li>
+            <li class="pc-review"><img src="/images/reviews/r05.png?v=4" alt="Message from a man Sean helped" decoding="async" /></li>
             <li class="pc-review"><img src="/images/reviews/r06.png?v=3" alt="Message from a man Sean helped" decoding="async" /></li>
+            <li class="pc-review"><img src="/images/reviews/r07.png?v=3" alt="Message from a man Sean helped" decoding="async" /></li>
+            <li class="pc-review"><img src="/images/reviews/r10.png?v=2" alt="Message from a man Sean helped" decoding="async" /></li>
           </ul>
           <div class="pc-carousel-nav">
-            <button type="button" class="pc-swipe pc-next-review" aria-label="Next message">Swipe &rarr;</button>
-            <span class="pc-count pc-sr-only" aria-live="polite">1 / 5</span>
+            <button type="button" class="pc-swipe pc-next-review" aria-label="Next message"><span class="pc-swipe-touch">Swipe</span><span class="pc-swipe-mouse">Next</span> &rarr;</button>
+            <span class="pc-count pc-sr-only" aria-live="polite">1 / 9</span>
           </div>
         </div>
         <div class="pc-cta pc-not-ready">
