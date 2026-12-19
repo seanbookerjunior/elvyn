@@ -65,6 +65,7 @@
     .pc-not-ready { margin-top: 2rem; text-align: center; }
     .pc-not-ready p { margin-bottom: 0.9rem; }
     .pc-phone-row { display: flex; gap: 0.5rem; }
+    .pc-rev-bar { display: block; flex: 0 1 9rem; width: 9rem; margin: 0; }
     .pc-phone-row .pc-cc { flex: 0 0 7.2rem; width: 7.2rem; padding-left: 0.6rem; padding-right: 0.4rem; }
     .pc-phone-row #q-phone { flex: 1; min-width: 0; }
     @media (max-width: 768px) { .pc-hero { padding-top: 4rem; padding-bottom: 1.5rem; } }
@@ -142,8 +143,8 @@
           <fieldset class="pc-step" hidden data-required aria-describedby="q-work-err">
             <legend class="pc-q"><span class="pc-step-count">4 / 10</span>What do you do for work?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
             <div class="pc-choices">
-              <label class="pc-choice"><input type="radio" name="Work" value="Full-time job" /> Full-time job</label>
               <label class="pc-choice"><input type="radio" name="Work" value="Own business / self-employed" /> Own business / self-employed</label>
+              <label class="pc-choice"><input type="radio" name="Work" value="Full-time job" /> Full-time job</label>
               <label class="pc-choice"><input type="radio" name="Work" value="Part-time" /> Part-time</label>
               <label class="pc-choice"><input type="radio" name="Work" value="Student" /> Student</label>
               <label class="pc-choice"><input type="radio" name="Work" value="Not working right now" data-low /> Not working right now</label>
@@ -315,7 +316,7 @@
           </ul>
           <div class="pc-carousel-nav">
             <button type="button" class="pc-arrow pc-prev" aria-label="Previous message">&#8249;</button>
-            <span class="pc-count" aria-live="polite">1 / 11</span>
+            <span class="pc-progress pc-rev-bar" aria-hidden="true"><span class="pc-progress-fill" style="width:9.09%"></span></span><span class="pc-count pc-sr-only" aria-live="polite">1 / 11</span>
             <button type="button" class="pc-arrow pc-next-review" aria-label="Next message">&#8250;</button>
           </div>
         </div>
@@ -414,7 +415,11 @@
       }
       document.querySelector(".pc-prev").addEventListener("click", function () { go(index() - 1); });
       document.querySelector(".pc-next-review").addEventListener("click", function () { go(index() + 1); });
-      track.addEventListener("scroll", function () { count.textContent = (index() + 1) + " / " + slides.length; }, { passive: true });
+      var revFill = document.querySelector(".pc-rev-bar .pc-progress-fill");
+      track.addEventListener("scroll", function () {
+        count.textContent = (index() + 1) + " / " + slides.length;
+        if (revFill) revFill.style.width = ((index() + 1) / slides.length) * 100 + "%";
+      }, { passive: true });
       track.addEventListener("keydown", function (e) {
         if (e.key === "ArrowLeft") { e.preventDefault(); go(index() - 1); }
         if (e.key === "ArrowRight") { e.preventDefault(); go(index() + 1); }
