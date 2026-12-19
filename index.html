@@ -64,6 +64,9 @@
     .pc-reviews-sec .pc-carousel { margin-top: 0; }
     .pc-not-ready { margin-top: 2rem; text-align: center; }
     .pc-not-ready p { margin-bottom: 0.9rem; }
+    .pc-phone-row { display: flex; gap: 0.5rem; }
+    .pc-phone-row .pc-cc { flex: 0 0 7.2rem; width: 7.2rem; padding-left: 0.6rem; padding-right: 0.4rem; }
+    .pc-phone-row #q-phone { flex: 1; min-width: 0; }
     @media (max-width: 768px) { .pc-hero { padding-top: 4rem; padding-bottom: 1.5rem; } }
     /* No grey text: everything readable is white */
     .pc-eyebrow, .pc-body, .pc-lead, .pc-quiet, .pc-count, .pc-main p, .pc-main label, .pc-main li, .pc-enter-hint, footer, footer a, footer span { color: #f9fafb; }
@@ -149,11 +152,64 @@
 
           <fieldset class="pc-step" hidden data-required>
             <p class="pc-step-count">5 / 10</p>
-            <label class="pc-q" for="q-email">Email<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
+            <label class="pc-q" for="q-instagram">Instagram handle<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
+            <input type="text" id="q-instagram" name="Instagram" class="pc-input" placeholder="@yourhandle"
+                   autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="q-email-err" />
+            <label class="pc-q pc-q-sub" for="q-email">Email<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="email" id="q-email" name="email" class="pc-input" autocomplete="email" inputmode="email"
                    autocapitalize="off" spellcheck="false" aria-describedby="q-email-err" />
             <label class="pc-q pc-q-sub" for="q-phone">Phone number or WhatsApp<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
-            <input type="tel" id="q-phone" name="Phone" class="pc-input" autocomplete="tel" inputmode="tel" required aria-describedby="q-phone-hint q-email-err" />
+            <div class="pc-phone-row">
+              <select id="q-cc" class="pc-input pc-cc" aria-label="Country code" autocomplete="tel-country-code">
+                <option value="+1" selected>🇺🇸 United States +1</option>
+                <option value="+1">🇨🇦 Canada +1</option>
+                <option value="+44">🇬🇧 United Kingdom +44</option>
+                <option value="+61">🇦🇺 Australia +61</option>
+                <option value="+64">🇳🇿 New Zealand +64</option>
+                <option value="+353">🇮🇪 Ireland +353</option>
+                <option value="+49">🇩🇪 Germany +49</option>
+                <option value="+31">🇳🇱 Netherlands +31</option>
+                <option value="+32">🇧🇪 Belgium +32</option>
+                <option value="+33">🇫🇷 France +33</option>
+                <option value="+34">🇪🇸 Spain +34</option>
+                <option value="+351">🇵🇹 Portugal +351</option>
+                <option value="+39">🇮🇹 Italy +39</option>
+                <option value="+41">🇨🇭 Switzerland +41</option>
+                <option value="+43">🇦🇹 Austria +43</option>
+                <option value="+46">🇸🇪 Sweden +46</option>
+                <option value="+47">🇳🇴 Norway +47</option>
+                <option value="+45">🇩🇰 Denmark +45</option>
+                <option value="+358">🇫🇮 Finland +358</option>
+                <option value="+48">🇵🇱 Poland +48</option>
+                <option value="+971">🇦🇪 United Arab Emirates +971</option>
+                <option value="+966">🇸🇦 Saudi Arabia +966</option>
+                <option value="+974">🇶🇦 Qatar +974</option>
+                <option value="+972">🇮🇱 Israel +972</option>
+                <option value="+90">🇹🇷 Turkey +90</option>
+                <option value="+91">🇮🇳 India +91</option>
+                <option value="+92">🇵🇰 Pakistan +92</option>
+                <option value="+63">🇵🇭 Philippines +63</option>
+                <option value="+65">🇸🇬 Singapore +65</option>
+                <option value="+60">🇲🇾 Malaysia +60</option>
+                <option value="+81">🇯🇵 Japan +81</option>
+                <option value="+82">🇰🇷 South Korea +82</option>
+                <option value="+234">🇳🇬 Nigeria +234</option>
+                <option value="+233">🇬🇭 Ghana +233</option>
+                <option value="+254">🇰🇪 Kenya +254</option>
+                <option value="+27">🇿🇦 South Africa +27</option>
+                <option value="+20">🇪🇬 Egypt +20</option>
+                <option value="+52">🇲🇽 Mexico +52</option>
+                <option value="+55">🇧🇷 Brazil +55</option>
+                <option value="+57">🇨🇴 Colombia +57</option>
+                <option value="+54">🇦🇷 Argentina +54</option>
+                <option value="+56">🇨🇱 Chile +56</option>
+                <option value="+51">🇵🇪 Peru +51</option>
+                <option value="+1">🇩🇴 Dominican Republic +1</option>
+                <option value="+1">🇯🇲 Jamaica +1</option>
+                <option value="+1">🇵🇷 Puerto Rico +1</option>
+              </select>
+              <input type="tel" id="q-phone" name="Phone" class="pc-input" autocomplete="tel" inputmode="tel" required aria-describedby="q-phone-hint q-email-err" />
+            </div>
             <p class="pc-hint" id="q-phone-hint">So I can text you before our call.</p>
             <label class="pc-choice pc-camera-confirm">
               <input type="checkbox" id="q-camera" name="Comfortable on camera" value="Yes" /> <span>I'm comfortable showing my face on camera for our call.<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></span>
@@ -466,9 +522,14 @@
 
       // Junk filters: throwaway email domains, fake phone numbers, keyboard-mash answers
       var JUNK_EMAIL_DOMAINS = /^(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|trashmail|sharklasers|getnada|dispostable|fakeinbox|throwawaymail|maildrop|example|test|asdf|qwerty)\./i;
+      function phoneCode() { var c = document.getElementById("q-cc"); return c ? c.value : "+1"; }
+      function phoneLengthOk() {
+        var d = document.getElementById("q-phone").value.replace(/\D/g, "").replace(/^0+/, "");
+        return phoneCode() === "+1" ? d.replace(/^1(?=\d{10}$)/, "").length === 10 : d.length >= 6 && d.length <= 13;
+      }
       function fakePhone(v) {
         var d = v.replace(/\D/g, "").slice(-10);
-        return /^(\d)\1+$/.test(d) || d === "1234567890" || d === "0123456789" || d === "9876543210" || /^\d{3}555\d{4}$/.test(d);
+        return /^(\d)\1+$/.test(d) || d === "1234567890" || d === "0123456789" || d === "9876543210" || (phoneCode() === "+1" && /^\d{3}555\d{4}$/.test(d));
       }
       var COMMON_WORDS = ("i im i'm my me a an the to and with of in on for how get getting want women woman girl girls " +
         "date dates dating talk talking text texting confidence confident second first approach be is it that cant can't " +
@@ -524,8 +585,8 @@
           } else if (field.type === "email" && JUNK_EMAIL_DOMAINS.test(value.split("@")[1])) {
             message = "Use your real email so I can reach you.";
           } else if (field.type === "email" && step.querySelector("#q-phone") &&
-                     step.querySelector("#q-phone").value.replace(/\D/g, "").length < 10) {
-            message = "Enter your phone or WhatsApp number, with area or country code.";
+                     !phoneLengthOk()) {
+            message = "Enter your full number, with area code.";
           } else if (field.type === "email" && step.querySelector("#q-phone") && fakePhone(step.querySelector("#q-phone").value)) {
             message = "Enter your real phone number.";
           } else if (field.type === "email" && step.querySelector("#q-camera") && !step.querySelector("#q-camera").checked) {
@@ -578,6 +639,7 @@
             }
             var value = field.value.trim();
             if (field.id === "q-instagram" && value) value = "@" + igHandle(value);
+            if (field.id === "q-phone" && value && value.charAt(0) !== "+") value = phoneCode() + " " + value.replace(/^0+/, "");
             payload[field.name] = value || "(left blank)";
           });
         });
