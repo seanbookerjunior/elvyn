@@ -110,57 +110,33 @@
           <input type="checkbox" name="botcheck" class="pc-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
           <fieldset class="pc-step" data-required>
-            <p class="pc-step-count">1 / 8</p>
+            <p class="pc-step-count">1 / 10</p>
             <label class="pc-q" for="q-first-name">First name<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="text" id="q-first-name" name="First name" class="pc-input" autocomplete="given-name" aria-describedby="q-first-name-err" />
             <p class="pc-field-error" id="q-first-name-err" hidden></p>
           </fieldset>
 
           <fieldset class="pc-step" hidden data-required>
-            <p class="pc-step-count">2 / 8</p>
+            <p class="pc-step-count">2 / 10</p>
             <label class="pc-q" for="q-age">Age<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
             <input type="number" id="q-age" name="Age" class="pc-input pc-input-short" inputmode="numeric" min="18" max="99" step="1" aria-describedby="q-age-err" />
             <p class="pc-field-error" id="q-age-err" hidden></p>
           </fieldset>
 
-          <fieldset class="pc-step" hidden data-required>
-            <p class="pc-step-count">3 / 8</p>
-            <label class="pc-q" for="q-instagram">Instagram handle<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
-            <input type="text" id="q-instagram" name="Instagram" class="pc-input" placeholder="@yourhandle"
-                   autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="q-instagram-err" />
-            <p class="pc-ig-check" id="q-ig-check" hidden>
-              Make sure this is you: <a id="q-ig-link" href="#" target="_blank" rel="noopener"></a>
-            </p>
-            <label class="pc-choice pc-ig-confirm" id="q-ig-confirm" hidden>
-              <input type="checkbox" id="q-ig-ok" /> Yes, that's my profile
-            </label>
-            <p class="pc-field-error" id="q-instagram-err" hidden></p>
-          </fieldset>
-
-          <fieldset class="pc-step" hidden data-required>
-            <p class="pc-step-count">4 / 8</p>
-            <label class="pc-q" for="q-email">Email<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
-            <input type="email" id="q-email" name="email" class="pc-input" autocomplete="email" inputmode="email"
-                   autocapitalize="off" spellcheck="false" aria-describedby="q-email-err" />
-            <p class="pc-field-error" id="q-email-err" hidden></p>
-            <label class="pc-q pc-q-sub" for="q-phone">Phone number<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
-            <input type="tel" id="q-phone" name="Phone" class="pc-input" autocomplete="tel" inputmode="tel" required aria-describedby="q-phone-hint q-email-err" />
-            <p class="pc-hint" id="q-phone-hint">So I can text you before our call.</p>
-            <label class="pc-choice pc-camera-confirm">
-              <input type="checkbox" id="q-camera" name="Comfortable on camera" value="Yes" /> <span>I'm comfortable showing my face on camera for our call.<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></span>
-            </label>
-            <p class="pc-hint">The call works best from a laptop, desktop or iPad, not a phone.</p>
-          </fieldset>
-
-          <fieldset class="pc-step" hidden data-required>
-            <p class="pc-step-count">5 / 8</p>
-            <label class="pc-q" for="q-problem">What's the one thing you want fixed with women right now? Be specific.<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
-            <textarea id="q-problem" name="What they want fixed" class="pc-input" rows="4" aria-describedby="q-problem-err"></textarea>
-            <p class="pc-field-error" id="q-problem-err" hidden></p>
+          <fieldset class="pc-step" hidden data-required aria-describedby="q-wheretheya-err">
+            <legend class="pc-q"><span class="pc-step-count">3 / 10</span>Where are you right now with women?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
+            <div class="pc-choices">
+              <label class="pc-choice"><input type="radio" name="Where they are with women" value="Haven't been on a date in a long time" /> Haven't been on a date in a long time</label>
+              <label class="pc-choice"><input type="radio" name="Where they are with women" value="I get dates, but rarely a second one" /> I get dates, but rarely a second one</label>
+              <label class="pc-choice"><input type="radio" name="Where they are with women" value="I get matches, but they don't turn into dates" /> I get matches, but they don't turn into dates</label>
+              <label class="pc-choice"><input type="radio" name="Where they are with women" value="I'm seeing someone, but it's not where I want it" /> I'm seeing someone, but it's not where I want it</label>
+              <label class="pc-choice"><input type="radio" name="Where they are with women" value="Just got out of something" /> Just got out of something</label>
+            </div>
+            <p class="pc-field-error" id="q-wheretheya-err" hidden></p>
           </fieldset>
 
           <fieldset class="pc-step" hidden data-required aria-describedby="q-work-err">
-            <legend class="pc-q"><span class="pc-step-count">6 / 8</span>What do you do for work right now?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
+            <legend class="pc-q"><span class="pc-step-count">4 / 10</span>What do you do for work?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
             <div class="pc-choices">
               <label class="pc-choice"><input type="radio" name="Work" value="Full-time job" /> Full-time job</label>
               <label class="pc-choice"><input type="radio" name="Work" value="Own business / self-employed" /> Own business / self-employed</label>
@@ -171,8 +147,55 @@
             <p class="pc-field-error" id="q-work-err" hidden></p>
           </fieldset>
 
+          <fieldset class="pc-step" hidden data-required>
+            <p class="pc-step-count">5 / 10</p>
+            <label class="pc-q" for="q-instagram">Instagram handle<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
+            <input type="text" id="q-instagram" name="Instagram" class="pc-input" placeholder="@yourhandle"
+                   autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="q-email-err" />
+            <p class="pc-ig-check" id="q-ig-check" hidden>
+              Make sure this is you: <a id="q-ig-link" href="#" target="_blank" rel="noopener"></a>
+            </p>
+            <label class="pc-choice pc-ig-confirm" id="q-ig-confirm" hidden>
+              <input type="checkbox" id="q-ig-ok" /> Yes, that's my profile
+            </label>
+            <label class="pc-q pc-q-sub" for="q-email">Email<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
+            <input type="email" id="q-email" name="email" class="pc-input" autocomplete="email" inputmode="email"
+                   autocapitalize="off" spellcheck="false" aria-describedby="q-email-err" />
+            <label class="pc-q pc-q-sub" for="q-phone">Phone number<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
+            <input type="tel" id="q-phone" name="Phone" class="pc-input" autocomplete="tel" inputmode="tel" required aria-describedby="q-phone-hint q-email-err" />
+            <p class="pc-hint" id="q-phone-hint">So I can text you before our call.</p>
+            <label class="pc-choice pc-camera-confirm">
+              <input type="checkbox" id="q-camera" name="Comfortable on camera" value="Yes" /> <span>I'm comfortable showing my face on camera for our call.<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></span>
+            </label>
+            <p class="pc-hint">The call works best from a laptop, desktop or iPad, not a phone.</p>
+            <p class="pc-field-error" id="q-email-err" hidden></p>
+          </fieldset>
+
+          <fieldset class="pc-step" hidden data-required>
+            <p class="pc-step-count">6 / 10</p>
+            <label class="pc-q" for="q-problem">Be honest. What do you think is wrong with you when it comes to women?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
+            <p class="pc-hint">Nobody sees this but me.</p>
+            <textarea id="q-problem" name="What they want fixed" class="pc-input pc-long" rows="4" aria-describedby="q-problem-err"></textarea>
+            <p class="pc-field-error" id="q-problem-err" hidden></p>
+          </fieldset>
+
+          <fieldset class="pc-step" hidden data-required>
+            <p class="pc-step-count">7 / 10</p>
+            <label class="pc-q" for="q-last-girl">Think about the last girl you really liked. What happened, and where did it fall apart?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
+            <textarea id="q-last-girl" name="Last girl they liked" class="pc-input pc-long" rows="4" aria-describedby="q-last-girl-err"></textarea>
+            <p class="pc-field-error" id="q-last-girl-err" hidden></p>
+          </fieldset>
+
+          <fieldset class="pc-step" hidden data-required>
+            <p class="pc-step-count">8 / 10</p>
+            <label class="pc-q" for="q-fear">What are you most afraid she's thinking about you?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></label>
+            <p class="pc-hint">Too nice, boring, not attractive enough, not enough money, anything.</p>
+            <textarea id="q-fear" name="What they fear she thinks" class="pc-input pc-long" rows="4" aria-describedby="q-fear-err"></textarea>
+            <p class="pc-field-error" id="q-fear-err" hidden></p>
+          </fieldset>
+
           <fieldset class="pc-step" hidden data-required aria-describedby="q-ready-err">
-            <legend class="pc-q"><span class="pc-step-count">7 / 8</span>If it's a fit, how soon are you ready to commit?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
+            <legend class="pc-q"><span class="pc-step-count">9 / 10</span>If it's a fit, how soon are you ready to commit?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
             <div class="pc-choices">
               <label class="pc-choice"><input type="radio" name="How soon they can commit" value="This week" /> This week</label>
               <label class="pc-choice"><input type="radio" name="How soon they can commit" value="In the next 2-4 weeks" /> In the next 2-4 weeks</label>
@@ -182,7 +205,7 @@
           </fieldset>
 
           <fieldset class="pc-step" hidden data-required aria-describedby="q-budget-err">
-            <legend class="pc-q"><span class="pc-step-count">8 / 8</span>The program's an investment of a few thousand. If we're a fit, are you in a position to invest in yourself right now?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
+            <legend class="pc-q"><span class="pc-step-count">10 / 10</span>The program's an investment of a few thousand. If we're a fit, are you in a position to invest in yourself right now?<span class="pc-required" aria-hidden="true">*</span><span class="pc-sr-only"> (required)</span></legend>
             <div class="pc-choices">
               <label class="pc-choice"><input type="radio" name="Budget" value="Yes, I'm ready" /> Yes, I'm ready</label>
               <label class="pc-choice"><input type="radio" name="Budget" value="Not right now" data-low /> Not right now</label>
@@ -493,7 +516,9 @@
         if (step.querySelector('input[type="radio"]')) {
           if (required && !step.querySelector("input:checked")) message = "Pick one to continue.";
         } else {
-          var field = step.querySelector(".pc-input");
+          var fields = step.querySelectorAll(".pc-input");
+          for (var fi = 0; fi < fields.length && !message; fi++) {
+          var field = fields[fi];
           var value = field.value.trim();
           if (field.type === "number" && field.validity.badInput) {
             message = "Enter your age as a number.";
@@ -509,12 +534,12 @@
             message = "That doesn't look like a valid email.";
           } else if (field.type === "email" && JUNK_EMAIL_DOMAINS.test(value.split("@")[1])) {
             message = "Use your real email so I can reach you.";
-          } else if (step.querySelector("#q-phone") &&
+          } else if (field.type === "email" && step.querySelector("#q-phone") &&
                      step.querySelector("#q-phone").value.replace(/\D/g, "").length < 10) {
             message = "Enter your phone number, with area code.";
-          } else if (step.querySelector("#q-phone") && fakePhone(step.querySelector("#q-phone").value)) {
+          } else if (field.type === "email" && step.querySelector("#q-phone") && fakePhone(step.querySelector("#q-phone").value)) {
             message = "Enter your real phone number.";
-          } else if (step.querySelector("#q-camera") && !step.querySelector("#q-camera").checked) {
+          } else if (field.type === "email" && step.querySelector("#q-camera") && !step.querySelector("#q-camera").checked) {
             message = "Tick the box to confirm you're comfortable on camera.";
           } else if (field.id === "q-first-name" && !/^[\p{L}][\p{L} .'-]{0,39}$/u.test(value)) {
             message = "Enter your first name, letters only.";
@@ -523,6 +548,7 @@
           } else if (field.type === "number" && value) {
             var age = Number(value);
             if (!Number.isInteger(age) || age < 18 || age > 99) message = "Enter your age as a whole number, 18 or older.";
+          }
           }
         }
 
