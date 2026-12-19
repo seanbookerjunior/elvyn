@@ -57,6 +57,14 @@
     .ww-badge p + p { font-weight: 400; font-size: 0.92rem; margin-top: 0.4rem; }
     @media (max-width: 680px) { .ww-badge { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
     .pc-hero .pc-hero-banner { margin-top: 0; }
+    .pc-hero { padding-top: 5.5rem; padding-bottom: 2.5rem; }
+    .pc-apply { border-top: 0; }
+    .pc-apply { padding-bottom: 2rem; }
+    .pc-reviews-sec { padding: 2rem 0 2.5rem; }
+    .pc-reviews-sec .pc-carousel { margin-top: 0; }
+    .pc-not-ready { margin-top: 2rem; text-align: center; }
+    .pc-not-ready p { margin-bottom: 0.9rem; }
+    @media (max-width: 768px) { .pc-hero { padding-top: 4rem; padding-bottom: 1.5rem; } }
     /* No grey text: everything readable is white */
     .pc-eyebrow, .pc-body, .pc-lead, .pc-quiet, .pc-count, .pc-main p, .pc-main label, .pc-main li, .pc-enter-hint, footer, footer a, footer span { color: #f9fafb; }
     .pc-main p.pc-step-count { color: var(--ww-blue); }
@@ -93,7 +101,7 @@
 
         <h2 class="pc-h2" id="apply-heading" tabindex="-1">Apply</h2>
         <p class="pc-body pc-apply-lead">
-          Most guys spend years trying to figure this out alone. You can have it fixed this quarter.
+          You can have your dating life fixed this quarter.
           I read every application myself and I'll only reach out if I think I can actually help.
         </p>
 
@@ -217,7 +225,7 @@
     </section>
 
     <!-- ===== Proof (messages from men I have helped) ===== -->
-    <section class="pc-section">
+    <section class="pc-section pc-reviews-sec">
       <div class="pc-container">
         <div class="pc-carousel" aria-roledescription="carousel" aria-label="Messages from men I've helped">
           <ul class="pc-reviews" tabindex="0">
@@ -238,6 +246,10 @@
             <span class="pc-count" aria-live="polite">1 / 11</span>
             <button type="button" class="pc-arrow pc-next-review" aria-label="Next message">&#8250;</button>
           </div>
+        </div>
+        <div class="pc-cta pc-not-ready">
+          <p class="pc-body">Not ready yet? Join my free community.</p>
+          <a href="https://www.skool.com/elvyn-dating-lab-2700" class="btn btn-ghost" target="_blank" rel="noopener">Join the community</a>
         </div>
       </div>
     </section>
