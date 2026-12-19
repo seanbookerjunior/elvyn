@@ -533,7 +533,7 @@
           } else if (field.id === "q-first-name" && !/^[\p{L}][\p{L} .'-]{0,39}$/u.test(value)) {
             message = "Enter your first name, letters only.";
           } else if (field.id === "q-problem" && looksLikeJunk(value)) {
-            message = "Write a real answer in a sentence or two, like \"I get first dates but never a second one.\"";
+            message = "Write a real answer in a sentence or two, like \"I'm too nice and I never make a move.\"";
           } else if (field.type === "number" && value) {
             var age = Number(value);
             if (!Number.isInteger(age) || age < 18 || age > 99) message = "Enter your age as a whole number, 18 or older.";
