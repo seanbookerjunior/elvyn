@@ -208,6 +208,7 @@
                 <option value="+1">🇩🇴 +1 Dominican Republic</option>
                 <option value="+1">🇯🇲 +1 Jamaica</option>
                 <option value="+1">🇵🇷 +1 Puerto Rico</option>
+                <option value="other">🌐 Other (type your code)</option>
               </select>
               <input type="tel" id="q-phone" name="Phone" class="pc-input" autocomplete="tel" inputmode="tel" required aria-describedby="q-phone-hint q-email-err" />
             </div>
@@ -523,9 +524,10 @@
 
       // Junk filters: throwaway email domains, fake phone numbers, keyboard-mash answers
       var JUNK_EMAIL_DOMAINS = /^(mailinator|guerrillamail|10minutemail|tempmail|temp-mail|yopmail|trashmail|sharklasers|getnada|dispostable|fakeinbox|throwawaymail|maildrop|example|test|asdf|qwerty)\./i;
-      function phoneCode() { var c = document.getElementById("q-cc"); return c ? c.value : "+1"; }
+      function phoneCode() { var c = document.getElementById("q-cc"); return !c ? "+1" : c.value === "other" ? "+" : c.value; }
       function phoneLengthOk() {
         var d = document.getElementById("q-phone").value.replace(/\D/g, "").replace(/^0+/, "");
+        if (phoneCode() === "+") return d.length >= 7 && d.length <= 15;
         return phoneCode() === "+1" ? d.replace(/^1(?=\d{10}$)/, "").length === 10 : d.length >= 6 && d.length <= 13;
       }
       function fakePhone(v) {
@@ -640,7 +642,7 @@
             }
             var value = field.value.trim();
             if (field.id === "q-instagram" && value) value = "@" + igHandle(value);
-            if (field.id === "q-phone" && value && value.charAt(0) !== "+") value = phoneCode() + " " + value.replace(/^0+/, "");
+            if (field.id === "q-phone" && value && value.charAt(0) !== "+") value = phoneCode() === "+" ? "+" + value.replace(/^0+/, "") : phoneCode() + " " + value.replace(/^0+/, "");
             payload[field.name] = value || "(left blank)";
           });
         });
