@@ -60,6 +60,14 @@
     .pc-hero { padding-top: 5.5rem; padding-bottom: 2.5rem; }
     .pc-apply { border-top: 0; }
     .pc-apply { padding-bottom: 2rem; }
+    .ww-coach-sec { padding: 2rem 0 0; border-top: 0; }
+    .ww-coach-sec .ww-clip { margin: 1.4rem auto 0; position: relative; }
+    .ww-coach video { height: auto; aspect-ratio: 16 / 9; }
+    .ww-play { position: absolute; left: 50%; top: calc(50% - 1rem); transform: translate(-50%, -50%); width: 4.6rem; height: 4.6rem; border-radius: 50%;
+      border: 0; cursor: pointer; background: linear-gradient(135deg, #2563eb, var(--ww-blue)); box-shadow: 0 10px 30px rgba(37, 99, 235, 0.45); }
+    .ww-play::after { content: ""; position: absolute; left: 54%; top: 50%; transform: translate(-50%, -50%);
+      border-style: solid; border-width: 0.8rem 0 0.8rem 1.3rem; border-color: transparent transparent transparent #f9fafb; }
+    .ww-coach.is-playing .ww-play { display: none; }
     .pc-reviews-sec { padding: 2rem 0 2.5rem; }
     .pc-reviews-sec .pc-carousel { margin-top: 0; }
     .pc-not-ready { margin-top: 2rem; text-align: center; }
@@ -322,6 +330,21 @@
       </div>
     </section>
 
+    <!-- ===== Watch me coach (click to play, no autoplay) ===== -->
+    <section class="pc-section ww-coach-sec" aria-labelledby="coach-heading">
+      <div class="pc-container">
+        <h2 class="pc-h2" id="coach-heading">Watch me coach</h2>
+        <p class="pc-body">Two minutes of a real call. A client walks me through a date that went flat, and we find the exact moment it broke.</p>
+        <div class="ww-clip ww-coach">
+          <video controls playsinline preload="none" poster="/images/video/watch-me-coach-poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture width="1920" height="1080">
+            <source src="/images/video/watch-me-coach.mp4" type="video/mp4" />
+          </video>
+          <button type="button" class="ww-play" aria-label="Play video"></button>
+          <p class="ww-cap">This is what the weekly call looks like.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== Proof (messages from men I have helped) ===== -->
     <section class="pc-section pc-reviews-sec">
       <div class="pc-container">
@@ -439,6 +462,15 @@
       track.addEventListener("scroll", update, { passive: true });
       window.addEventListener("resize", update);
       update();
+    })();
+
+    // Watch me coach: big play button starts the video; hide it once playing
+    (function () {
+      var wrap = document.querySelector(".ww-coach");
+      if (!wrap) return;
+      var v = wrap.querySelector("video");
+      wrap.querySelector(".ww-play").addEventListener("click", function () { v.play(); });
+      v.addEventListener("play", function () { wrap.classList.add("is-playing"); });
     })();
 
     // Reviews carousel: swipe or use the arrows, one message at a time
