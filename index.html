@@ -68,6 +68,7 @@
     .ww-play::after { content: ""; position: absolute; left: 54%; top: 50%; transform: translate(-50%, -50%);
       border-style: solid; border-width: 0.8rem 0 0.8rem 1.3rem; border-color: transparent transparent transparent #f9fafb; }
     .ww-coach.is-playing .ww-play { display: none; }
+    .ww-coach video::-webkit-media-controls-start-playback-button { display: none !important; }
     .pc-reviews-sec { padding: 2rem 0 2.5rem; }
     .pc-reviews-sec .pc-carousel { margin-top: 0; }
     .pc-not-ready { margin-top: 2rem; text-align: center; }
@@ -337,7 +338,7 @@
         <h2 class="pc-h2" id="coach-heading">Watch me coach</h2>
         <p class="pc-body">Five minutes of a real call. A client walks me through a date that went flat, and we find the exact moment it broke.</p>
         <div class="ww-clip ww-coach">
-          <video controls playsinline preload="none" poster="/images/video/watch-me-coach-poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture width="1920" height="1080">
+          <video playsinline preload="none" poster="/images/video/watch-me-coach-poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture width="1920" height="1080">
             <source src="/images/video/watch-me-coach.mp4" type="video/mp4" />
           </video>
           <button type="button" class="ww-play" aria-label="Play video"></button>
@@ -471,7 +472,7 @@
       var wrap = document.querySelector(".ww-coach");
       if (!wrap) return;
       var v = wrap.querySelector("video");
-      wrap.querySelector(".ww-play").addEventListener("click", function () { v.play(); });
+      wrap.querySelector(".ww-play").addEventListener("click", function () { v.controls = true; v.play(); });
       v.addEventListener("play", function () { wrap.classList.add("is-playing"); });
     })();
 
