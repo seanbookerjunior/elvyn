@@ -48,6 +48,11 @@
   .ctxcard { border-color: #2c4a6b; background: #121a24; } .ctxcard .label { color: var(--him); }
   .asknext { border-color: #4a3f22; background: #1d1a12; }
   .asknext .label { color: var(--accent); }
+  .asknext .hint { color: var(--muted, #888); font-weight: 400; letter-spacing: 0; text-transform: none; margin-left: 8px; font-size: 12px; }
+  .askq { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; line-height: 1.4; }
+  .askq input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--accent); cursor: pointer; }
+  .askq.done span { text-decoration: line-through; opacity: .5; }
+  .askdone { border-top: 1px solid #4a3f22; margin-top: 6px; padding-top: 4px; }
   .obj { border-color: #5a2a25; }
   .obj .label { color: var(--warn); }
 
@@ -355,6 +360,7 @@ If a field in "Sean's locked lines" is given, keep it exactly; don't rewrite tha
 Sean's call process: Diagnose (dig into where it dies) -> Draw (he sketches where the guy is vs where he wants to be) -> Show (the program, as outcomes) -> Clear price -> Silence.`;
 let playbook = "";   // learned from Sean's saved calls (hub note slug sales-call-playbook)
 let ctxNote = "";   // Sean's own notes for this call (Context button)
+let askedQs = [];   // suggested questions Sean ticked as asked (the question counter counts these)
 const withContext = (sys) => ctxNote ? `${sys}\n\nSEAN'S CONTEXT FOR THIS CALL. These are Sean's own notes and rules for this call. Follow them; they override the defaults above (including the question budget). Turn them into specific questions: put the 1-3 best questions this context calls for FIRST in ask_next (in Sean's voice, ready to say), and shape the pitch and objection answers around it. Never invent facts from it.\n${ctxNote}` : sys;
 const withPlaybook = (sys) => playbook ? `${sys}\n\nSEAN'S PLAYBOOK, learned from his own past calls. Where it differs from the defaults above, the playbook wins:\n${playbook}` : sys;
 
@@ -403,11 +409,28 @@ function card(label, body, cls = "") {
   return `<div class="card ${cls} ${isEmpty ? "empty" : ""}"><div class="label">${label}</div>${html}</div>`;
 }
 
+// Ask next: tick a box when you've asked it. Ticked ones count toward Questions n/13 and tell
+// Claude what's covered, so the next suggestions pivot to what's still missing.
+function askCard(todo) {
+  const row = (q, on) => `<label class="askq${on ? " done" : ""}"><input type="checkbox" data-q="${esc(q)}"${on ? " checked" : ""}> <span>${esc(q)}</span></label>`;
+  const recent = askedQs.slice(-3);
+  return `<div class="card asknext"><div class="label">Ask next <span class="hint">tick it once you've asked it</span></div>` +
+    (todo.length ? todo.map((q) => row(q, false)).join("") : `<div class="val">Updating with new questions...</div>`) +
+    (recent.length ? `<div class="askdone">${recent.map((q) => row(q, true)).join("")}</div>` : "") + `</div>`;
+}
+document.addEventListener("change", (e) => {
+  const q = e.target?.dataset?.q; if (q === undefined || !e.target.closest(".askq")) return;
+  if (e.target.checked) { if (!askedQs.includes(q)) askedQs.push(q); } else askedQs = askedQs.filter((x) => x !== q);
+  renderQCount(); saveSession(); renderNotes();
+  if (e.target.checked && typeof analyze === "function") setTimeout(() => analyze(true), 50);
+});
+
 function renderNotes() {
   const s = state || {};
   let h = "";
   if (ctxNote) h += card("Your context", ctxNote, "ctxcard");
-  if (s.ask_next?.length) h += card("Ask next", s.ask_next, "asknext");
+  const todo = (s.ask_next || []).filter((q) => !askedQs.includes(q));
+  if (todo.length || askedQs.length) h += askCard(todo);
   else if (state && questionCount() >= 8) h += card("Ask next", "You have enough. Go to the Draw.", "asknext");
   if (s.snapshot) h += card("Who he is", s.snapshot);
   h += card("His goal", s.goal);
@@ -490,12 +513,11 @@ function transcriptText() {
 const lineText = (l) => `${l.who === "you" ? "SEAN" : l.who === "him" ? "HIM" : "CALL"}: ${l.text}`;
 // Transcript split into fixed 25-line chunks. Finished chunks never change, so Claude can cache
 // them between updates (faster and cheaper); only the newest lines are re-read each time.
-function questionCount() {
-  return lines.filter((l) => l.who === "you").reduce((n, l) => n + (l.text.match(/\?/g) || []).length, 0);
-}
+// Counts only the questions Sean ticked, not every "?" he says (small talk was counting).
+function questionCount() { return askedQs.length; }
 function renderQCount() {
   const n = questionCount(), el = $("qCount");
-  el.textContent = `Questions ${n} / 13`;
+  el.textContent = `Questions asked ${n} / 13`;
   el.style.color = n >= 13 ? "var(--warn)" : n >= 10 ? "var(--accent)" : "";
   el.title = n >= 10 ? "You're in the 10-13 zone. Get to the Draw." : "Aim for 10-13 good questions";
 }
@@ -531,7 +553,7 @@ async function analyze(force = false) {
   setStatus(wasLive ? "Listening · updating script..." : "Writing script...", "think");
   const lockedTxt = Object.keys(locked).length ? Object.entries(locked).map(([k, v]) => `${k}: ${v}`).join("\n") : "(none)";
   const userMsg = lines.length ? transcriptBlocks() : [{ type: "text", text: "The call hasn't started. Sean is prepping from the brief (his application, Calendly answers and DMs) and his own context notes, if any. Fill in only what the brief already tells you (his_words may quote what he wrote; empty if he didn't write it), set ask_next to the 3-4 best opening questions that dig into what he wrote, and draft the pitch from it. Leave objections and objection_responses empty unless the brief shows one." }];
-  userMsg.push({ type: "text", text: `\n\nQuestions Sean has asked so far: ${questionCount()}\nHis name (if Sean typed it): ${$("prospectName").value || "(unknown)"}\n\nSean's locked lines:\n${lockedTxt}` });
+  userMsg.push({ type: "text", text: `\n\nKey questions Sean has asked so far (he ticked them): ${questionCount()}${askedQs.length ? "\n" + askedQs.map((q) => "- " + q).join("\n") : ""}\nNever suggest these again or anything that repeats them. Pivot: base ask_next on what he just said and what's still missing.\nHis name (if Sean typed it): ${$("prospectName").value || "(unknown)"}\n\nSean's locked lines:\n${lockedTxt}` });
   const req = {
     model: "claude-opus-5-5",
     max_tokens: 16000,
@@ -873,11 +895,11 @@ function stopListening(silent = false) {
 }
 
 // ---------- Session save/restore (survives a refresh) ----------
-function saveSession() { LS.set("session", JSON.stringify({ lines, state, locked, name: $("prospectName").value, startedAt, brief, ctxNote })); }
+function saveSession() { LS.set("session", JSON.stringify({ lines, state, locked, name: $("prospectName").value, startedAt, brief, ctxNote, askedQs })); }
 function loadSession() {
   try {
     const s = JSON.parse(LS.get("session") || "null"); if (!s) return;
-    lines = s.lines || []; state = s.state; Object.assign(locked, s.locked || {}); $("prospectName").value = s.name || ""; startedAt = s.startedAt || 0; brief = s.brief || null; ctxNote = s.ctxNote || "";
+    lines = s.lines || []; state = s.state; Object.assign(locked, s.locked || {}); $("prospectName").value = s.name || ""; startedAt = s.startedAt || 0; brief = s.brief || null; ctxNote = s.ctxNote || ""; askedQs = s.askedQs || [];
     rev = lines.length; lastAnalyzedCount = rev;
   } catch {}
 }
@@ -937,7 +959,7 @@ $("newBtn").onclick = () => {
   lines = []; state = null; interim = { you: "", him: "", call: "" }; lastPitch = {};
   for (const k in locked) delete locked[k];
   shown = { ask: new Set(), resp: {}, close: [] }; LS.set("savedSlug", ""); $("saveNote").value = "";
-  lastAnalyzedCount = 0; rev = 0; startedAt = 0; setTimeout(renderQCount); if (closeMode) setCloseMode(false); $("timer").textContent = ""; $("prospectName").value = ""; brief = null; ctxNote = ""; renderBrief(); renderTodayChips();
+  lastAnalyzedCount = 0; rev = 0; startedAt = 0; setTimeout(renderQCount); if (closeMode) setCloseMode(false); $("timer").textContent = ""; $("prospectName").value = ""; brief = null; ctxNote = ""; askedQs = []; renderBrief(); renderTodayChips();
   $("pitch").innerHTML = ""; LS.set("session", "");
   renderNotes(); renderPitch(); renderTranscript(); setStatus("Ready for the next call", "");
 };
@@ -983,6 +1005,7 @@ function callBody(outcome, note) {
     `\n--- WHAT HE SAID ---\n${JSON.stringify({ name: s.name, snapshot: s.snapshot, goal: s.goal, pain: s.pain, why: s.why, stories: s.stories, tried: s.tried, diagnosis: s.diagnosis, timeline_money: s.timeline_money, objections: s.objections }, null, 1)}`,
     `\n--- PITCH AS IT STOOD ---\n${BEATS.map(([id]) => `${id}: ${locked[id] ?? s.pitch?.[id] ?? ""}`).join("\n")}`,
     `\n--- QUESTIONS THE PAGE SUGGESTED ---\n${[...shown.ask].join("\n") || "(none)"}`,
+    `\n--- QUESTIONS SEAN TICKED AS ASKED ---\n${askedQs.join("\n") || "(none)"}`,
     `\n--- OBJECTION ANSWERS THE PAGE SHOWED ---\n${Object.entries(shown.resp).map(([o, r]) => `${o} -> ${r}`).join("\n") || "(none)"}`,
     `\n--- AFTER THE PRICE ---\n${shown.close.map((c) => `[${c.status}] he: ${c.heard} | say: ${c.say}`).join("\n") || "(not used)"}`,
     `\n--- TRANSCRIPT ---\n${lines.map(lineText).join("\n").slice(-90000)}`,
