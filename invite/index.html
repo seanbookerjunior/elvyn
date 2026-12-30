@@ -186,6 +186,22 @@
     .ww-hint { margin-top: 0.9rem; text-align: center; font-size: 0.85rem; color: var(--ww-blue); font-weight: 600; }
     .ww-pair { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
     .ww-pair .btn { width: 100%; max-width: 330px; }
+    .pc-reviews-sec { padding: 2rem 0 2.5rem; }
+    .pc-reviews-sec .pc-carousel { margin-top: 0; }
+    .pc-swipe { background: none; border: 0; color: #f9fafb; font: inherit; font-size: 0.95rem; letter-spacing: 0.04em; opacity: 0.8; cursor: pointer; padding: 0.4rem 0.8rem; transition: opacity 0.3s ease; }
+    .pc-swipe:hover { opacity: 1; }
+    .pc-swipe-mouse { display: none; }
+    @media (hover: hover) and (pointer: fine) { .pc-swipe-touch { display: none; } .pc-swipe-mouse { display: inline; } .pc-swipe { border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 999px; padding: 0.5rem 1.2rem; } }
+    .pc-swipe.is-done { opacity: 0; pointer-events: none; }
+    .ww-coach-sec { padding: 2rem 0 2.5rem; border-top: 0; }
+    .ww-coach-sec .ww-clip { margin: 1.4rem auto 0; position: relative; }
+    .ww-coach video { height: auto; aspect-ratio: 16 / 9; }
+    .ww-play { position: absolute; left: 50%; top: calc(50% - 1rem); transform: translate(-50%, -50%); width: 4.6rem; height: 4.6rem; border-radius: 50%;
+      border: 0; cursor: pointer; background: linear-gradient(135deg, #2563eb, var(--ww-blue)); box-shadow: 0 10px 30px rgba(37, 99, 235, 0.45); }
+    .ww-play::after { content: ""; position: absolute; left: 54%; top: 50%; transform: translate(-50%, -50%);
+      border-style: solid; border-width: 0.8rem 0 0.8rem 1.3rem; border-color: transparent transparent transparent #f9fafb; }
+    .ww-coach.is-playing .ww-play { display: none; }
+    .ww-coach video::-webkit-media-controls-start-playback-button { display: none !important; }
   </style>
 </head>
 
@@ -257,25 +273,26 @@
       </div>
     </section>
 
-    <!-- ===== Proof ===== -->
-    <section class="pc-section">
+    <!-- ===== Watch me coach (click to play, no autoplay) ===== -->
+    <section class="pc-section ww-coach-sec" aria-labelledby="coach-heading">
       <div class="pc-container">
-        <p class="pc-eyebrow">Proof</p>
-        <h2 class="pc-h2">He was 0 for 5. <span class="pc-accent">Then it clicked.</span></h2>
-        <ul class="ww-punch" style="margin-top:0.5rem">
-          <li>Matches. First dates. Zero second dates in a year.</li>
-          <li class="dim">First call, we found it: no escalation. He thought he was being a gentleman. To her, the night was forgettable.</li>
-          <li class="hit">A month later: <span>second dates, consistently.</span></li>
-        </ul>
-
-        <div class="ww-clip" style="margin-top:2rem">
-          <video controls playsinline preload="metadata" poster="/images/video/teaching-poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false">
-            <source src="/images/video/teaching.mp4" type="video/mp4" />
+        <h2 class="pc-h2" id="coach-heading">Watch me coach</h2>
+        <p class="pc-body">Five minutes of a real call. A client walks me through a date that went flat, and we find the exact moment it broke.</p>
+        <div class="ww-clip ww-coach">
+          <video playsinline preload="none" poster="/images/video/watch-me-coach-poster.jpg" controlslist="nodownload noplaybackrate" disablepictureinpicture width="1920" height="1080">
+            <source src="/images/video/watch-me-coach.mp4" type="video/mp4" />
           </video>
+          <button type="button" class="ww-play" aria-label="Play video"></button>
+          <p class="ww-cap">This is what the weekly call looks like.</p>
         </div>
-        <p class="ww-cap">Watch me coach.</p>
+      </div>
+    </section>
 
-        <div class="pc-carousel" aria-roledescription="carousel" aria-label="Messages from men I've helped" style="margin-top:2.5rem">
+    <!-- ===== Proof (messages from men I have helped) ===== -->
+    <section class="pc-section pc-reviews-sec" aria-labelledby="reviews-heading">
+      <div class="pc-container">
+        <h2 class="pc-h2" id="reviews-heading">Men I've helped</h2>
+        <div class="pc-carousel" aria-roledescription="carousel" aria-label="Messages from men I've helped">
           <ul class="pc-reviews" tabindex="0">
             <li class="pc-review"><img src="/images/reviews/r02.png?v=8" alt="Message from a man Sean helped" decoding="async" /></li>
             <li class="pc-review"><img src="/images/reviews/r20.png?v=1" alt="Message from a man Sean helped" decoding="async" /></li>
@@ -286,13 +303,10 @@
             <li class="pc-review"><img src="/images/reviews/r06.png?v=3" alt="Message from a man Sean helped" decoding="async" /></li>
             <li class="pc-review"><img src="/images/reviews/r07.png?v=3" alt="Message from a man Sean helped" decoding="async" /></li>
             <li class="pc-review"><img src="/images/reviews/r10.png?v=2" alt="Message from a man Sean helped" decoding="async" /></li>
-            <li class="pc-review"><img src="/images/reviews/r11.png?v=2" alt="Message from a man Sean helped" decoding="async" /></li>
-            <li class="pc-review"><img src="/images/reviews/r03.png?v=3" alt="Message from a man Sean helped" decoding="async" /></li>
           </ul>
           <div class="pc-carousel-nav">
-            <button type="button" class="pc-arrow pc-prev" aria-label="Previous message">&#8249;</button>
-            <span class="pc-count" aria-live="polite">1 / 11</span>
-            <button type="button" class="pc-arrow pc-next-review" aria-label="Next message">&#8250;</button>
+            <button type="button" class="pc-swipe pc-next-review" aria-label="Next message"><span class="pc-swipe-touch">Swipe</span><span class="pc-swipe-mouse">Next</span> &rarr;</button>
+            <span class="pc-count pc-sr-only" aria-live="polite">1 / 9</span>
           </div>
         </div>
       </div>
@@ -453,7 +467,16 @@
       }, { passive: true });
     })();
 
-    // Reviews carousel
+    // Watch me coach: big play button starts the video; hide it once playing
+    (function () {
+      var wrap = document.querySelector(".ww-coach");
+      if (!wrap) return;
+      var v = wrap.querySelector("video");
+      wrap.querySelector(".ww-play").addEventListener("click", function () { v.controls = true; v.play(); });
+      v.addEventListener("play", function () { wrap.classList.add("is-playing"); });
+    })();
+
+    // Reviews carousel: swipe or use the arrows, one message at a time
     (function () {
       var track = document.querySelector(".pc-reviews");
       if (!track) return;
@@ -464,9 +487,16 @@
         i = (i + slides.length) % slides.length;
         track.scrollTo({ left: i * track.clientWidth, behavior: reduceMotion.matches ? "auto" : "smooth" });
       }
-      document.querySelector(".pc-prev").addEventListener("click", function () { go(index() - 1); });
       document.querySelector(".pc-next-review").addEventListener("click", function () { go(index() + 1); });
-      track.addEventListener("scroll", function () { count.textContent = (index() + 1) + " / " + slides.length; }, { passive: true });
+      var swipe = document.querySelector(".pc-next-review");
+      track.addEventListener("scroll", function () {
+        count.textContent = (index() + 1) + " / " + slides.length;
+        if (swipe) swipe.classList.toggle("is-done", index() === slides.length - 1);
+      }, { passive: true });
+      track.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(index() - 1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); go(index() + 1); }
+      });
     })();
   </script>
 
