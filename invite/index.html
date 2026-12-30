@@ -142,12 +142,15 @@
       .ww-swipe-dots { display: flex; gap: 0.35rem; }
       .ww-swipe-dots i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: rgba(148, 163, 184, 0.35); }
       .ww-swipe-dots i.on { background: var(--ww-blue); }
-      .ww-road { grid-template-columns: 1fr; gap: 1.4rem; }
-      .ww-road::before { top: 0.6rem; bottom: 0.6rem; left: 0.6rem; right: auto; width: 2px; height: auto; }
-      .ww-stop { text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.9rem; padding: 0; }
-      .ww-dot { margin: 0; }
-      .ww-stop.is-key .ww-dot { margin: -0.2rem 0 0 -0.2rem; }
-      .ww-stop p { margin-top: 0.2rem; }
+      /* Timeline swipes sideways on phones */
+      .ww-road { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0.3rem 0 0.4rem; }
+      .ww-road::-webkit-scrollbar { display: none; }
+      .ww-road::before { display: none; }
+      .ww-stop { flex: 0 0 72%; scroll-snap-align: center; padding: 0 0.6rem; }
+      .ww-stop::before { content: ""; position: absolute; top: 0.6rem; left: 0; right: 0; height: 2px; background: var(--ww-line); }
+      .ww-stop:first-child::before { left: 50%; }
+      .ww-stop:last-child::before { right: 50%; }
+      .ww-dot { position: relative; z-index: 1; }
       .ww-bar { grid-template-columns: 5.2rem minmax(0, 1fr) 2.4rem; }
       .ww-badge { grid-template-columns: 1fr; justify-items: center; text-align: center; }
     }
@@ -183,6 +186,8 @@
     .ww-how .ww-num { margin-bottom: 0.9rem; }
     .ww-how h3 { margin-top: 0; }
     .ww-week > .ww-day { flex: 0 0 min(70%, 240px); scroll-snap-align: start; }
+    .ww-road-hint { display: none; }
+    @media (max-width: 680px) { .ww-hint.ww-road-hint { display: block; } }
     .ww-hint { margin-top: 0.9rem; text-align: center; font-size: 0.85rem; color: var(--ww-blue); font-weight: 600; }
     .ww-pair { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
     .ww-pair .btn { width: 100%; max-width: 330px; }
@@ -238,6 +243,7 @@
           <li class="ww-stop is-key"><span class="ww-dot"></span><div><span class="ww-when">Days 30&ndash;45</span><p><b class="ww-stage">Lead the date</b>Leading the night, making the move. Second dates.</p></div></li>
           <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Days 46&ndash;90</span><p><b class="ww-stage">Make it who you are</b>Reps and debriefs until it's automatic.</p></div></li>
         </ol>
+        <p class="ww-hint ww-road-hint" aria-hidden="true">Swipe &rarr;</p>
       </div>
     </section>
 
