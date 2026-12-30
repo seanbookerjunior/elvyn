@@ -142,12 +142,15 @@
       .ww-swipe-dots { display: flex; gap: 0.35rem; }
       .ww-swipe-dots i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: rgba(148, 163, 184, 0.35); }
       .ww-swipe-dots i.on { background: var(--ww-blue); }
-      .ww-road { grid-template-columns: 1fr; gap: 1.4rem; }
-      .ww-road::before { top: 0.6rem; bottom: 0.6rem; left: 0.6rem; right: auto; width: 2px; height: auto; }
-      .ww-stop { text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.9rem; padding: 0; }
-      .ww-dot { margin: 0; }
-      .ww-stop.is-key .ww-dot { margin: -0.2rem 0 0 -0.2rem; }
-      .ww-stop p { margin-top: 0.2rem; }
+      /* Timeline swipes sideways on phones */
+      .ww-road { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0.3rem 0 0.4rem; }
+      .ww-road::-webkit-scrollbar { display: none; }
+      .ww-road::before { display: none; }
+      .ww-stop { flex: 0 0 72%; scroll-snap-align: center; padding: 0 0.6rem; }
+      .ww-stop::before { content: ""; position: absolute; top: 0.6rem; left: 0; right: 0; height: 2px; background: var(--ww-line); }
+      .ww-stop:first-child::before { left: 50%; }
+      .ww-stop:last-child::before { right: 50%; }
+      .ww-dot { position: relative; z-index: 1; }
       .ww-bar { grid-template-columns: 5.2rem minmax(0, 1fr) 2.4rem; }
       .ww-badge { grid-template-columns: 1fr; justify-items: center; text-align: center; }
     }
@@ -183,6 +186,8 @@
     .ww-how .ww-num { margin-bottom: 0.9rem; }
     .ww-how h3 { margin-top: 0; }
     .ww-week > .ww-day { flex: 0 0 min(70%, 240px); scroll-snap-align: start; }
+    .ww-road-hint { display: none; }
+    @media (max-width: 680px) { .ww-hint.ww-road-hint { display: block; } }
     .ww-hint { margin-top: 0.9rem; text-align: center; font-size: 0.85rem; color: var(--ww-blue); font-weight: 600; }
     .ww-pair { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
     .ww-pair .btn { width: 100%; max-width: 330px; }
@@ -225,19 +230,20 @@
       </div>
     </section>
 
-    <!-- ===== 2. How I help ===== -->
+    <!-- ===== 2. The ELVYN System (timeline) ===== -->
     <section class="pc-section">
       <div class="pc-container">
         <p class="pc-eyebrow">What I actually do with you</p>
         <h2 class="pc-h2">THE ELVYN <span class="pc-accent">SYSTEM</span></h2>
-        <ol class="ww-visual ww-how">
-          <li class="ww-card"><span class="ww-num">1</span><div><h3>Find the leak</h3><p>We go through your real texts, dates and profile. Most guys have one or two leaks, not twenty.</p></div></li>
-          <li class="ww-card"><span class="ww-num">2</span><div><h3>Fix the first impression</h3><p>Instagram, Hinge and Bumble reviewed, so the right women say yes.</p></div></li>
-          <li class="ww-card"><span class="ww-num">3</span><div><h3>Text with tension</h3><p>Send me a real thread. I show you how to build tension and get her off the phone and onto the actual date.</p></div></li>
-          <li class="ww-card"><span class="ww-num">4</span><div><h3>Lead the date</h3><p>Where to go, how to lead it, when to make the move. After, we go over what happened.</p></div></li>
-          <li class="ww-card"><span class="ww-num">5</span><div><h3>Make it who you are</h3><p>A weekly assignment, so this becomes who you are, not something you think about.</p></div></li>
+        <p class="pc-body">Most guys see it shift in <span class="pc-accent">30 to 45 days.</span></p>
+
+        <ol class="ww-visual ww-road">
+          <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Week 1</span><p><b class="ww-stage">Find the leak + Fix the first impression</b>We find where it breaks. Profile fixed. First assignment.</p></div></li>
+          <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Days 14&ndash;21</span><p><b class="ww-stage">Text with tension</b>Texting that books the date. A plan for every one.</p></div></li>
+          <li class="ww-stop is-key"><span class="ww-dot"></span><div><span class="ww-when">Days 30&ndash;45</span><p><b class="ww-stage">Lead the date</b>Leading the night, making the move. Second dates.</p></div></li>
+          <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Days 46&ndash;90</span><p><b class="ww-stage">Make it who you are</b>Reps and debriefs until it's automatic.</p></div></li>
         </ol>
-        <p class="ww-hint" aria-hidden="true">Swipe &rarr;</p>
+        <p class="ww-hint ww-road-hint" aria-hidden="true">Swipe &rarr;</p>
       </div>
     </section>
 
@@ -255,21 +261,6 @@
         </div>
         <p class="ww-hint" aria-hidden="true">Swipe &rarr;</p>
         <div class="ww-more"><a href="https://www.skool.com/elvyn-dating-lab-2700" target="_blank" rel="noopener" class="btn btn-ghost">Hang out in the free Skool</a></div>
-      </div>
-    </section>
-
-    <!-- ===== 4. Timeline ===== -->
-    <section class="pc-section">
-      <div class="pc-container">
-        <p class="pc-eyebrow">What we work on, and when</p>
-        <h2 class="pc-h2">Most guys see it shift in <span class="pc-accent">30 to 45 days.</span></h2>
-
-        <ol class="ww-visual ww-road">
-          <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Week 1</span><p><b class="ww-stage">Find the leak + Fix the first impression</b>We find where it breaks. Profile fixed. First assignment.</p></div></li>
-          <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Days 14&ndash;21</span><p><b class="ww-stage">Text with tension</b>Texting that books the date. A plan for every one.</p></div></li>
-          <li class="ww-stop is-key"><span class="ww-dot"></span><div><span class="ww-when">Days 30&ndash;45</span><p><b class="ww-stage">Lead the date</b>Leading the night, making the move. Second dates.</p></div></li>
-          <li class="ww-stop"><span class="ww-dot"></span><div><span class="ww-when">Days 46&ndash;90</span><p><b class="ww-stage">Make it who you are</b>Reps and debriefs until it's automatic.</p></div></li>
-        </ol>
       </div>
     </section>
 
