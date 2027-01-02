@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Workshop workbook</title>
+<meta name="claude:search" content="Fill-in workbook for a live dating workshop. A man enters his last 90 days of matches, dates and second dates, sees his funnel drawn as bars and which stage leaks most, then rates his profile, reviews three text threads, plans his next date and writes a 7-day plan. Dark page with blue bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ws.css">
+<script src="config.js"></script>
+<style>
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.fb{display:grid;gap:8px;margin-top:20px}
+.fb .row{display:grid;grid-template-columns:9em 1fr 4em;gap:10px;align-items:center;font-size:15px}
+.fb .track{height:26px;border-radius:8px;background:#1e293b;overflow:hidden}
+.fb .track i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--blue));transition:width .3s}
+.fb .row.leak .track i{background:#f87171}
+.fb .row span:last-child{text-align:right;color:var(--dim)}
+.verdict{margin-top:16px;padding:16px;border-radius:14px;border:1px solid rgba(56,189,248,.45);background:rgba(8,47,73,.35)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th{text-align:left;color:var(--dim);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{min-height:42px;padding:8px 10px}
+.plan{counter-reset:p;list-style:none;display:grid;gap:10px;margin-top:14px}
+.plan li{counter-increment:p;display:grid;grid-template-columns:auto 1fr;gap:12px}
+.plan li::before{content:counter(p);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,var(--deep),var(--blue))}
+@media(max-width:600px){
+  .fb .row{grid-template-columns:7em 1fr 3.5em}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:grid;grid-template-columns:8em 1fr;gap:8px;align-items:center;border:0;padding:3px 0}
+  .stack td::before{content:attr(data-l);color:var(--dim);font-size:14px}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img src="img/elvyn-logo.png" alt="ELVYN">
+  <span class="date-pill">Workshop workbook · <b class="ws-day">Saturday, January 23</b></span>
+</div></header>
+
+<section class="hero"><div class="wrap narrow">
+  <span class="tag">Fill this in live</span>
+  <h1>Find the leak in your dating funnel</h1>
+  <p class="lead">Nobody sees this but you, so be honest. Have a real text thread open next to it. What you type stays in this browser only.</p>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>Your funnel in numbers</h2>
+  <p class="small">The last 90 days. Rough numbers are fine.</p>
+  <div class="nums" style="margin-top:14px">
+    <div><label for="n1">Matches or numbers you got</label><input id="n1" type="number" min="0" inputmode="numeric"></div>
+    <div><label for="n2">First dates that happened</label><input id="n2" type="number" min="0" inputmode="numeric"></div>
+    <div><label for="n3">Second dates</label><input id="n3" type="number" min="0" inputmode="numeric"></div>
+  </div>
+  <div class="fb" id="fb"></div>
+  <div class="verdict" id="vd">Fill in your three numbers and your funnel shows up here.</div>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>1. The first impression</h2>
+  <p class="small">Rate each one from 1 to 10, honestly, and write the one thing you'll change.</p>
+  <table class="stack"><thead><tr><th>What she sees</th><th>1 to 10</th><th>The one thing I'll change</th></tr></thead><tbody id="t1"></tbody></table>
+  <label for="p1q">If a woman who's never met you saw your profile for one second, what would she think you're like?</label>
+  <textarea id="p1q" rows="3"></textarea>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>2. The texts</h2>
+  <p class="small">Your last three threads. Count the messages before a date got set, or before it died.</p>
+  <table class="stack"><thead><tr><th>Thread</th><th>Messages</th><th>Date set?</th><th>Where it went quiet</th></tr></thead><tbody id="t2"></tbody></table>
+  <label for="p2q">What do you do most when you're texting a woman you like?</label>
+  <select id="p2q">
+    <option value="">Pick one</option>
+    <option>Ask a lot of questions to get to know her first</option>
+    <option>Try to be the funniest guy she's talking to</option>
+    <option>Text her every day so she doesn't forget me</option>
+    <option>Wait too long to ask her out</option>
+  </select>
+  <label for="p2i">The date invite I'll send next time, written out:</label>
+  <textarea id="p2i" rows="2"></textarea>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>3. The date</h2>
+  <table class="stack"><thead><tr><th>Part of the date</th><th>What I usually do</th><th>What I'll lead next time</th></tr></thead><tbody id="t3"></tbody></table>
+  <label for="p3q">Think about the last date that went flat. Where exactly did it break?</label>
+  <textarea id="p3q" rows="3"></textarea>
+  <label for="p3p">Three places I'd take her instead of dinner:</label>
+  <input id="p3p">
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>Your leak</h2>
+  <table class="stack"><thead><tr><th>If this is you</th><th>You're leaking at</th><th>Start with</th></tr></thead>
+  <tbody>
+    <tr><td>Few matches, or no replies to your opener</td><td>The top</td><td>First impression</td></tr>
+    <tr><td>Matches and numbers, almost no dates</td><td>The texts</td><td>Text with a purpose</td></tr>
+    <tr><td>First dates, rarely a second</td><td>The date</td><td>Lead the date</td></tr>
+    <tr><td>You freeze around women you actually like</td><td>Your mindset, everywhere</td><td>Confidence first, then the stage where you freeze</td></tr>
+  </tbody></table>
+  <label for="lk">My leak is:</label><input id="lk">
+  <label for="lp">The proof, from my last three conversations:</label><textarea id="lp" rows="3"></textarea>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>Your next 7 days</h2>
+  <ol class="plan">
+    <li>Change the one thing on your profile you wrote down in part 1. Today.</li>
+    <li>With the next match or number, ask her out within a few messages. Pick a fun place and a day.</li>
+    <li>Before your next date, write where you'll take her and the one thing you'll lead.</li>
+    <li>After every date, write one line: where it built, and where you held back.</li>
+  </ol>
+  <div class="card" style="margin-top:26px">
+    <h3>Want help fixing your leak?</h3>
+    <p class="small">There are three ways to go from here, depending on how ready you are.</p>
+    <div class="cta noprint"><a class="btn" href="next.html">See your next step</a></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><p>ELVYN · For education only. No dating outcome is promised.</p></div></footer>
+
+<script>
+{
+  const rows = (id, r) => document.getElementById(id).innerHTML = r.join("");
+  const P = ["My first photo", "My style and haircut", "My prompts or bio", "My Instagram grid"];
+  rows("t1", P.map((p, i) => `<tr><td>${p}</td><td><input id="r${i}" type="number" min="1" max="10" inputmode="numeric" aria-label="${p} rating"></td><td><input id="c${i}" aria-label="${p} change"></td></tr>`));
+  rows("t2", [1, 2, 3].map(i => `<tr><td>${i}</td><td><input id="m${i}" type="number" min="0" inputmode="numeric" aria-label="Thread ${i} messages"></td><td><select id="d${i}" aria-label="Thread ${i} date set"><option value=""></option><option>Yes</option><option>No</option></select></td><td><input id="q${i}" aria-label="Thread ${i} where it went quiet"></td></tr>`));
+  const D = ["Where I take her", "The first ten minutes", "Flirting and touch, with her yes", "The end of the night"];
+  rows("t3", D.map((p, i) => `<tr><td>${p}</td><td><input id="u${i}" aria-label="${p} usually"></td><td><input id="x${i}" aria-label="${p} next time"></td></tr>`));
+
+  const KEY = "elvyn-workbook-v1", all = () => document.querySelectorAll("input,textarea,select");
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); all().forEach(e => { if (e.id in s) e.value = s[e.id]; }); } catch (e) {}
+  const save = () => { try { const s = {}; all().forEach(e => { if (e.id && e.value) s[e.id] = e.value; }); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+
+  const num = id => Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
+  function draw() {
+    const a = num("n1"), b = num("n2"), c = num("n3"), fb = document.getElementById("fb"), vd = document.getElementById("vd");
+    if (!a) { fb.innerHTML = ""; vd.textContent = "Fill in your three numbers and your funnel shows up here."; return; }
+    const r1 = b / a, r2 = b ? c / b : 0;
+    const leak = a < 5 ? 0 : (r1 < 0.2 ? 1 : (r2 < 0.4 ? 2 : -1));
+    const st = [["Matches", a], ["First dates", b], ["Second dates", c]];
+    fb.innerHTML = st.map(([n, v], i) => `<div class="row${leak === i ? " leak" : ""}"><span>${n}</span><span class="track"><i style="width:${Math.max(2, v / a * 100)}%"></i></span><span>${v}</span></div>`).join("");
+    const pct = x => Math.round(x * 100) + "%";
+    vd.textContent = [
+      `Under 5 matches in 90 days: the leak is at the top. Start with your first impression.`,
+      `Only ${pct(r1)} of your matches became dates. The leak is in the texts: use them to set the date.`,
+      `${pct(r2)} of your first dates became a second. The leak is the date itself: lead it.`,
+    ][leak] || `Your numbers hold up at each step (${pct(r1)} to a date, ${pct(r2)} to a second). If it still feels stuck, look at where you freeze.`;
+  }
+  document.addEventListener("input", () => { draw(); save(); });
+  document.addEventListener("change", save);
+  draw();
+}
+</script>
+</body>
+</html>

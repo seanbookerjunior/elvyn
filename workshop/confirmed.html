@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>You're in</title>
+<meta name="claude:search" content="Preview of the confirmation page shown after signing up for a free live dating workshop. Dark page with three numbered steps: add it to your calendar, join the free Skool community, watch your email and texts, plus homework and common questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ws.css">
+<script src="config.js"></script>
+</head>
+<body>
+<div class="preview">Preview only. Sign-ups aren't saved yet and no emails or texts go out.</div>
+<header class="top"><div class="wrap">
+  <img src="img/elvyn-logo.png" alt="ELVYN">
+  <span class="date-pill"><b class="ws-day">Saturday, January 23</b> · 1 PM ET</span>
+</div></header>
+
+<section class="hero"><div class="wrap narrow">
+  <span class="tag">Your seat is saved</span>
+  <h1>You're in. Three quick steps so you don't miss it.</h1>
+  <div class="bar" aria-hidden="true"><i></i></div>
+  <p class="small">Step 1 of 3 done: you signed up.</p>
+  <div class="count" data-countdown aria-label="Time until the workshop starts">
+    <div><b>00</b><span>days</span></div><div><b>00</b><span>hours</span></div><div><b>00</b><span>mins</span></div><div><b>00</b><span>secs</span></div>
+  </div>
+
+  <div class="steps">
+    <div class="card step"><span class="n">1</span><div>
+      <h3>Put it in your calendar</h3>
+      <p class="small"><span class="ws-day">Saturday, January 23</span> · <span class="ws-times">1:00 PM ET</span></p>
+      <div class="cta" style="margin-top:12px"><a class="btn" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a></div>
+    </div></div>
+    <div class="card step"><span class="n">2</span><div>
+      <h3>Join the free ELVYN Dating Lab</h3>
+      <p class="small">My free community on Skool. I post the live link and a short note on what to bring there, and you can see what the other guys are working on before Saturday. Optional, the workshop is free either way.</p>
+      <div class="cta" style="margin-top:12px"><a class="btn ghost" data-href="skool" target="_blank" rel="noopener">Join the Dating Lab</a></div>
+    </div></div>
+    <div class="card step"><span class="n">3</span><div>
+      <h3>Watch your email and texts</h3>
+      <p class="small">Your link and reminders come there. If you can't find them, check Promotions and Spam.</p>
+    </div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>Your homework before <span class="ws-dayshort">Saturday</span></h2>
+  <p>Pull up your last three conversations with a woman you actually liked, on the apps or by text. For each one, write down where it stopped:</p>
+  <ul class="check">
+    <li>She never replied to my opener.</li>
+    <li>It fizzled before a date got set.</li>
+    <li>We went on a date, then it died.</li>
+  </ul>
+  <p style="margin-top:14px">Bring that list. Nobody sees it but you, and it's what we'll work from live.</p>
+  <div class="cta"><a class="btn" href="primer.html">Read the 10-minute primer</a><a class="btn ghost" href="workbook.html">See the workbook</a></div>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>Common questions</h2>
+  <details><summary>When do I get the live link?</summary><p>By email and text before we start. Please don't forward it.</p></details>
+  <details><summary>Do I need my camera on?</summary><p>No. Camera off is fine, you never have to talk, and you can use any name in the chat.</p></details>
+  <details><summary>Will you pitch something?</summary><p>Yes, a few minutes at the end on my 1:1 coaching, for the guys who want help fixing their leak with me. The rest is the work.</p></details>
+  <details><summary>What if I can't make it?</summary><p>It runs every other Saturday (<span class="ws-next"></span>). Come to the next one.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <p>ELVYN · <a href="index.html">Back to sign-up</a> · <a href="https://elvynlabs.com/privacy/">Privacy</a> · <a href="https://elvynlabs.com/terms/">Terms</a></p>
+  <p>This workshop is education, not therapy or counselling. No dating outcome is promised.</p>
+</div></footer>
+<script>
+{
+  const W = window.WS, s = new Date(W.start), e = new Date(s.getTime() + (W.minutes + 30) * 60000);
+  const z = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  document.getElementById("gcal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
+    encodeURIComponent("ELVYN Dating Funnel Workshop (live)") + "&dates=" + z(s) + "/" + z(e) +
+    "&details=" + encodeURIComponent("Free live workshop with Sean. Your link comes by email and text. Bring your last three conversations.");
+}
+</script>
+</body>
+</html>
