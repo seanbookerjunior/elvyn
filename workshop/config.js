@@ -7,13 +7,16 @@ window.WS = {
   dayShort: "Saturday",
   times: "1:00 PM ET / 10:00 AM PT / 6:00 PM GMT",
   upcoming: ["Sat Jan 23", "Sat Feb 6", "Sat Feb 20"],
+  vipPrice: "$27",
+  vipSession: "Saturday, January 30 at 1:00 PM ET",  // VIP group breakdown, 1 week after
+  vipPay: "",                           // TODO: Stripe payment link for the $27 VIP ticket
   skool: "https://www.skool.com/elvyn-dating-lab-2700",
   apply: "/#apply"
 };
 (function () {
   var W = window.WS;
   function fill() {
-    var map = { "ws-day": W.dayLong, "ws-dayshort": W.dayShort, "ws-times": W.times, "ws-min": W.minutes, "ws-next": W.upcoming.join(" · ") };
+    var map = { "ws-day": W.dayLong, "ws-dayshort": W.dayShort, "ws-times": W.times, "ws-min": W.minutes, "ws-next": W.upcoming.join(" · "), "ws-vip": W.vipPrice, "ws-vipsession": W.vipSession };
     Object.keys(map).forEach(function (k) {
       document.querySelectorAll("." + k).forEach(function (el) { el.textContent = map[k]; });
     });

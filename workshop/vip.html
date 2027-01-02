@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VIP ticket</title>
+<meta name="claude:search" content="Optional $27 VIP upgrade page shown right after signing up for a free live dating workshop: keep the recording, get two worksheets and join a small group session where real text threads get broken down. Dark page with a free vs VIP comparison and two buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ws.css">
+<script src="config.js"></script>
+<style>
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:22px}
+.cmp .card.vip{border-color:rgba(56,189,248,.7);background:rgba(8,47,73,.45)}
+.price{font-size:40px;font-weight:700;line-height:1;margin:10px 0 4px}
+.no li::before{background:#334155}
+.no li{color:#94a3b8}
+.choice{display:grid;gap:10px;margin-top:24px;max-width:460px}
+.choice .btn{width:100%}
+a.skip{display:block;text-align:center;color:var(--dim);font-size:15px;padding:12px;min-height:44px}
+</style>
+</head>
+<body>
+<div class="preview">Preview only. The VIP button isn't connected to Stripe yet, so nothing is charged.</div>
+<header class="top"><div class="wrap">
+  <img src="img/elvyn-logo.png" alt="ELVYN">
+  <span class="date-pill">Your free seat is saved</span>
+</div></header>
+
+<section class="hero"><div class="wrap narrow">
+  <span class="tag">Optional upgrade</span>
+  <h1>Want me to break down your own texts after the workshop?</h1>
+  <p class="lead">Your free seat for <span class="ws-day">Saturday</span> is saved, and nothing here changes that. The VIP ticket is for the guy who wants to keep the recording, get the sheets I use with clients, and have me look at a real thread of his.</p>
+  <div class="choice">
+    <a class="btn" id="pay">Yes, upgrade me to VIP · <span class="ws-vip">$27</span></a>
+    <a class="skip" href="confirmed.html">No thanks, keep my free seat</a>
+  </div>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>What VIP adds</h2>
+  <div class="steps">
+    <div class="card step"><span class="n">1</span><div><h3>The recording, for good</h3><p class="small">Rewatch the part on your leak before your next date, as many times as you want.</p></div></div>
+    <div class="card step"><span class="n">2</span><div><h3>The Text Thread Playbook</h3><p class="small">From the number to a set date in a few messages, what to send before the date, and what to do when she goes quiet.</p></div></div>
+    <div class="card step"><span class="n">3</span><div><h3>The First Date Planner</h3><p class="small">Where to take her instead of dinner, how to lead it, and what you'll do differently, written down before you go.</p></div></div>
+    <div class="card step"><span class="n">4</span><div><h3>A small VIP breakdown session</h3><p class="small"><span class="ws-vipsession">Saturday, January 30</span>. Send me a real text thread or tell me how a date went, with names removed, and I'll show you the exact moment it broke and what to do next time. VIP only. Recorded if you can't make it live.</p></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Free seat or VIP</h2>
+  <div class="cmp">
+    <div class="card"><h3>Free seat</h3><div class="price">$0</div>
+      <ul class="check"><li>The live workshop</li><li>The session workbook</li><li>Live Q&amp;A</li></ul>
+      <ul class="check no" style="margin-top:10px"><li>The recording, for good</li><li>Text Thread Playbook</li><li>First Date Planner</li><li>VIP breakdown session</li></ul>
+    </div>
+    <div class="card vip"><h3>VIP seat</h3><div class="price ws-vip">$27</div><p class="small">One-time</p>
+      <ul class="check"><li>The live workshop</li><li>The session workbook</li><li>Live Q&amp;A</li><li>The recording, for good</li><li>Text Thread Playbook</li><li>First Date Planner</li><li>VIP breakdown session</li></ul>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap narrow">
+  <h2>Questions</h2>
+  <details><summary>Is the free workshop holding something back?</summary><p>No. The free workshop is the whole session. VIP adds what a big room can't: the recording for good, the sheets, and a smaller session on your own thread.</p></details>
+  <details><summary>Is this the 1:1 coaching?</summary><p>No. Coaching is three months working with me directly, by application. VIP is one extra group session and the files from this workshop.</p></details>
+  <details><summary>Will anyone know it's my thread?</summary><p>No. Send it with names removed, and I break it down without saying who sent it.</p></details>
+  <div class="choice">
+    <a class="btn" id="pay2">Yes, upgrade me to VIP · <span class="ws-vip">$27</span></a>
+    <a class="skip" href="confirmed.html">No thanks, keep my free seat</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><p>ELVYN · <a href="https://elvynlabs.com/terms/">Terms</a> · <a href="https://elvynlabs.com/privacy/">Privacy</a></p><p>For education only. No dating outcome is promised. Payments are handled by Stripe.</p></div></footer>
+<script>
+{
+  const W = window.WS;
+  for (const id of ["pay", "pay2"]) document.getElementById(id).href = W.vipPay || "confirmed.html";
+}
+</script>
+</body>
+</html>
