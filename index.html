@@ -534,16 +534,30 @@
       var ACCESS_KEY = "148271e7-d8e6-4de9-b619-189de94cdc49";
       // Sean's IG DM bot: tells it who applied (matched by Instagram handle) so it doesn't re-qualify or resend the booking link
       var PIPELINE_URL = "https://elvyn-dm-pipeline.elvyn-dms.workers.dev/apply";
-      function toPipeline(payload, stage) {
-        if (!PIPELINE_URL) return;
+      function pipelineData(payload, stage) {
         var data = {};
         for (var k in payload) if (k !== "access_key" && k !== "botcheck" && payload[k] !== "(left blank)") data[k] = payload[k];
         data.stage = stage;
-        fetch(PIPELINE_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) })
+        return data;
+      }
+      // Sean's hub keeps the application so his call page can show it before the call.
+      // Resolves to "saved" or a short reason, which goes into the application email so a miss is visible.
+      var HUB_APPLY = "https://elvyn-hub.elvyn-dms.workers.dev/apply";
+      function saveToHub(data) {
+        var body = JSON.stringify(data);
+        var beacon = function () { try { return navigator.sendBeacon && navigator.sendBeacon(HUB_APPLY, new Blob([body], { type: "text/plain" })); } catch (e) { return false; } };
+        var done = false;
+        var req = fetch(HUB_APPLY, { method: "POST", headers: { "Content-Type": "text/plain" }, body: body, keepalive: true })
+          .then(function (res) { done = true; return res.ok ? "saved" : res.text().then(function (t) { return "failed (" + res.status + " " + t.replace(/\s+/g, " ").slice(0, 80) + ")"; }); })
+          .catch(function (e) { done = true; return "failed (" + ((e && e.message) || "network") + ")" + (beacon() ? ", retried" : ""); });
+        var timeout = new Promise(function (ok) { setTimeout(function () { if (!done) ok("no answer in 6s" + (beacon() ? ", retried" : "")); }, 6000); });
+        return Promise.race([req, timeout]);
+      }
+      function toPipeline(payload, stage) {
+        var data = pipelineData(payload, stage);
+        if (PIPELINE_URL) fetch(PIPELINE_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) })
           .catch(function () {});
-        // Sean's hub: keeps the application so his call page can show it before the call
-        fetch("https://elvyn-hub.elvyn-dms.workers.dev/apply", { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) })
-          .catch(function () {});
+        if (stage !== "finished") saveToHub(data);
       }
       var form = document.getElementById("apply-form");
       var steps = Array.prototype.slice.call(form.querySelectorAll(".pc-step"));
@@ -781,11 +795,18 @@
         nextBtn.textContent = "Sending\u2026";
         submitError.hidden = true;
 
-        fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(buildPayload())
-        })
+        // Save to the hub first (the call page reads it), then email it with the hub result on it
+        var bot = form.elements.botcheck.checked;
+        (bot ? Promise.resolve("skipped") : saveToHub(pipelineData(buildPayload(), "finished")))
+          .then(function (hub) {
+            var payload = buildPayload();
+            payload["Saved to call page"] = hub;
+            return fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify(payload)
+            });
+          })
           .then(function (res) {
             return res.json().then(function (json) {
               if (!res.ok || !json.success) throw new Error(json.message || "Request failed");
